@@ -1,0 +1,265 @@
+{
+  "theorem": "T3_macroscopic_phase_matching_and_geometry",
+  "precision_dps": 80,
+  "sympy_proofs": {
+    "Y_matches_constant1999": true,
+    "Y_pm_limit_matches": true,
+    "Y_pm_formula": "4*(1 - exp(-ell/2))**2",
+    "dY_stat_matches": true,
+    "stat_condition": "exp(-ell/2) = cos(kappa*ell) + 2*kappa*sin(kappa*ell)",
+    "eta_crit_exact_formula": "A/(A + 1)",
+    "pwg_a2_matches": true,
+    "pwg_a2_formula": "-A*T*eps0*kB*lam**2*u11**2/(4*pi**2*dalpha*(A*eta - A + eta))"
+  },
+  "weissenbilder_2022_table1_checks": [
+    {
+      "gas": "Ar",
+      "q": 23,
+      "eta_calc_pct": "5.7573226",
+      "eta_table1_pct": "6.00000",
+      "eta_rel_diff": "0.0404462",
+      "p0zR_calc_mbar_cm": "31.518617",
+      "p0zR_table1_mbar_cm": "28.0000",
+      "p0zR_rel_diff": "0.125665",
+      "within_15pct": true
+    },
+    {
+      "gas": "Ne",
+      "q": 69,
+      "eta_calc_pct": "0.97874485",
+      "eta_table1_pct": "1.00000",
+      "eta_rel_diff": "0.0212552",
+      "p0zR_calc_mbar_cm": "185.40363",
+      "p0zR_table1_mbar_cm": "170.000",
+      "p0zR_rel_diff": "0.0906096",
+      "within_15pct": true
+    }
+  ],
+  "constant_1999_optimal_lengths": [
+    {
+      "Lc_over_Labs": "1.000000000",
+      "kappa": "3.14159265358979",
+      "L_opt_over_Labs": "0.91809477279038338917",
+      "Y_max": "0.25904598562307971966",
+      "fraction_of_saturation_4": "0.0647614964057699",
+      "stat_residual": "3.3080408e-38"
+    },
+    {
+      "Lc_over_Labs": "2.000000000",
+      "kappa": "1.57079632679490",
+      "L_opt_over_Labs": "1.7219571303745986785",
+      "Y_max": "0.71570116616601788261",
+      "fraction_of_saturation_4": "0.178925291541504",
+      "stat_residual": "1.0208955e-38"
+    },
+    {
+      "Lc_over_Labs": "4.000000000",
+      "kappa": "0.785398163397448",
+      "L_opt_over_Labs": "3.1352967770332606908",
+      "Y_max": "1.5781450583378330596",
+      "fraction_of_saturation_4": "0.394536264584458",
+      "stat_residual": "2.5843620e-40"
+    },
+    {
+      "Lc_over_Labs": "5.000000000",
+      "kappa": "0.628318530717959",
+      "L_opt_over_Labs": "3.7803117365661033730",
+      "Y_max": "1.9238367177029317087",
+      "fraction_of_saturation_4": "0.480959179425733",
+      "stat_residual": "8.6816739e-39"
+    },
+    {
+      "Lc_over_Labs": "8.000000000",
+      "kappa": "0.392699081698724",
+      "L_opt_over_Labs": "5.5718211687175829768",
+      "Y_max": "2.6599760087485352028",
+      "fraction_of_saturation_4": "0.664994002187134",
+      "stat_residual": "4.8538047e-39"
+    },
+    {
+      "Lc_over_Labs": "10.00000000",
+      "kappa": "0.314159265358979",
+      "L_opt_over_Labs": "6.6906434313451289740",
+      "Y_max": "2.9737940870262160967",
+      "fraction_of_saturation_4": "0.743448521756554",
+      "stat_residual": "2.2110089e-39"
+    },
+    {
+      "Lc_over_Labs": "20.00000000",
+      "kappa": "0.157079632679490",
+      "L_opt_over_Labs": "11.922191800371470142",
+      "Y_max": "3.6462835911068814627",
+      "fraction_of_saturation_4": "0.911570897776720",
+      "stat_residual": "3.5177597e-39"
+    }
+  ],
+  "constant_1999_perfect_pm_checkpoints": {
+    "L_3_Labs": "0.603526748071004",
+    "L_5_Labs": "0.842567949751288",
+    "L_6_Labs": "0.902904615440938"
+  },
+  "noble_gases_at_1keV_NIST": {
+    "He": {
+      "Z": 2,
+      "Ip_eV": "24.5873890110",
+      "mu_over_rho_cm2_g": "60.840000",
+      "sigma_abs_cm2": "4.043716600e-22",
+      "sigma_ratio_vs_He": "1.0000000"
+    },
+    "Ne": {
+      "Z": 10,
+      "Ip_eV": "21.5645410000",
+      "mu_over_rho_cm2_g": "7409.0000",
+      "sigma_abs_cm2": "2.482695161e-19",
+      "sigma_ratio_vs_He": "613.96369"
+    },
+    "Ar": {
+      "Z": 18,
+      "Ip_eV": "15.7596119000",
+      "mu_over_rho_cm2_g": "3184.0000",
+      "sigma_abs_cm2": "2.112113234e-19",
+      "sigma_ratio_vs_He": "522.31980"
+    }
+  },
+  "he_1keV_capillary_geometry": [
+    {
+      "lambda_um": "1.6",
+      "dn_mp_stp": "3.47055683349e-5",
+      "dn_borz_diff_pct": "-0.201573",
+      "alpha_q_over_alpha0": "-0.0010674500",
+      "eta_crit_approx_pct": "0.1126259553",
+      "eta_crit_exact_pct": "0.1124992519",
+      "I_req_1keV_Wcm2": "1.285993608e+15",
+      "nu_fused_silica": "1.443419002",
+      "a_max_5mJ_30fs_um": "136.81395",
+      "p0zR_freespace_mbar_cm": "816.5882532",
+      "a_ref_um": "75",
+      "pwg_eta0_bar": "1.067748634",
+      "pwg_eta85_bar": "7.118324228",
+      "L_abs_eta0_mm": "959.3007896",
+      "L_abs_eta85_mm": "143.8951184",
+      "L_loss_EH11_mm": "379.7558142",
+      "L_loss_over_L_abs_eta85": "2.639115338",
+      "L_D_over_L_abs_eta85": "0.01473262902"
+    },
+    {
+      "lambda_um": "2.0",
+      "dn_mp_stp": "3.46940504567e-5",
+      "dn_borz_diff_pct": "-0.198454",
+      "alpha_q_over_alpha0": "-0.0010678044",
+      "eta_crit_approx_pct": "0.07205671519",
+      "eta_crit_exact_pct": "0.07200483087",
+      "I_req_1keV_Wcm2": "8.230359093e+14",
+      "nu_fused_silica": "1.438085353",
+      "a_max_5mJ_30fs_um": "171.01743",
+      "p0zR_freespace_mbar_cm": "1020.660047",
+      "a_ref_um": "75",
+      "pwg_eta0_bar": "1.668910518",
+      "pwg_eta85_bar": "11.12607012",
+      "L_abs_eta0_mm": "613.7489677",
+      "L_abs_eta85_mm": "92.06234515",
+      "L_loss_EH11_mm": "242.5225776",
+      "L_loss_over_L_abs_eta85": "2.634329781",
+      "L_D_over_L_abs_eta85": "0.01841442829"
+    },
+    {
+      "lambda_um": "3.0",
+      "dn_mp_stp": "3.46826822760e-5",
+      "dn_borz_diff_pct": "-0.195329",
+      "alpha_q_over_alpha0": "-0.0010681544",
+      "eta_crit_approx_pct": "0.03201472426",
+      "eta_crit_exact_pct": "0.03200447811",
+      "I_req_1keV_Wcm2": "3.657937374e+14",
+      "nu_fused_silica": "1.419246531",
+      "a_max_5mJ_30fs_um": "256.52615",
+      "p0zR_freespace_mbar_cm": "1530.878560",
+      "a_ref_um": "75",
+      "pwg_eta0_bar": "3.756278171",
+      "pwg_eta85_bar": "25.04185448",
+      "L_abs_eta0_mm": "272.6880335",
+      "L_abs_eta85_mm": "40.90320503",
+      "L_loss_EH11_mm": "106.9123434",
+      "L_loss_over_L_abs_eta85": "2.613788902",
+      "L_D_over_L_abs_eta85": "0.02761963059"
+    },
+    {
+      "lambda_um": "3.9",
+      "dn_mp_stp": "3.46789707326e-5",
+      "dn_borz_diff_pct": "-0.194299",
+      "alpha_q_over_alpha0": "-0.0010682687",
+      "eta_crit_approx_pct": "0.01894159875",
+      "eta_crit_exact_pct": "0.01893801158",
+      "I_req_1keV_Wcm2": "2.164459985e+14",
+      "nu_fused_silica": "1.392720839",
+      "a_max_5mJ_30fs_um": "333.48400",
+      "p0zR_freespace_mbar_cm": "1990.094779",
+      "a_ref_um": "75",
+      "pwg_eta0_bar": "6.348788796",
+      "pwg_eta85_bar": "42.32525864",
+      "L_abs_eta0_mm": "161.3366172",
+      "L_abs_eta85_mm": "24.20049259",
+      "L_loss_EH11_mm": "62.43618620",
+      "L_loss_over_L_abs_eta85": "2.579955180",
+      "L_D_over_L_abs_eta85": "0.03590466551"
+    }
+  ],
+  "he_pm_cutoff_scaling_30fs": [
+    {
+      "lambda_um": "0.8",
+      "eta_crit_pct": "0.44924459",
+      "I_mac_30fs_Wcm2": "5.4419842e+14",
+      "hnu_pm_eV": "127.77958"
+    },
+    {
+      "lambda_um": "1.2",
+      "eta_crit_pct": "0.19975416",
+      "I_mac_30fs_Wcm2": "4.8413375e+14",
+      "hnu_pm_eV": "231.14321"
+    },
+    {
+      "lambda_um": "1.6",
+      "eta_crit_pct": "0.11237943",
+      "I_mac_30fs_Wcm2": "4.4731242e+14",
+      "hnu_pm_eV": "363.86915"
+    },
+    {
+      "lambda_um": "2.0",
+      "eta_crit_pct": "0.071928081",
+      "I_mac_30fs_Wcm2": "4.2154712e+14",
+      "hnu_pm_eV": "524.17966"
+    },
+    {
+      "lambda_um": "2.5",
+      "eta_crit_pct": "0.046036122",
+      "I_mac_30fs_Wcm2": "3.9792750e+14",
+      "hnu_pm_eV": "761.46195"
+    },
+    {
+      "lambda_um": "3.0",
+      "eta_crit_pct": "0.031970340",
+      "I_mac_30fs_Wcm2": "3.8005954e+14",
+      "hnu_pm_eV": "1038.0407"
+    },
+    {
+      "lambda_um": "3.9",
+      "eta_crit_pct": "0.018917806",
+      "I_mac_30fs_Wcm2": "3.5636906e+14",
+      "hnu_pm_eV": "1630.5624"
+    },
+    {
+      "lambda_um": "4.5",
+      "eta_crit_pct": "0.014209495",
+      "I_mac_30fs_Wcm2": "3.4436195e+14",
+      "hnu_pm_eV": "2090.6800"
+    }
+  ],
+  "p_eff_loglog_slope": "1.628665962",
+  "checks": {
+    "sym_ok": true,
+    "wb_ok": true,
+    "he_best_ok": true,
+    "p_eff_ok": true,
+    "lloss_ok": true,
+    "all_pass": true
+  }
+}

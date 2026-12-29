@@ -1,0 +1,150 @@
+{
+  "theorem": "T4_multicolor_scale_invariance_and_yield_leverage",
+  "precision_dps": 80,
+  "sympy_proofs": {
+    "dz_scales_eta_m2": true,
+    "laplacian_scales_eta_m2": true,
+    "energy_scales_eta_p2": true,
+    "conversion_efficiency_invariant": true,
+    "saturated_yield_expr": "d_nl**2/sigma_abs**2",
+    "saturated_yield_rho_cancels": true,
+    "relative_exponents_vs_dz": {
+      "diffraction": 0,
+      "neutral_and_plasma_dispersion": 0,
+      "single_atom_polarization_multicolor": 0,
+      "waveguide_mode_dispersion": 0,
+      "marcatili_capillary_loss": -1,
+      "three_body_or_avalanche_ionization": -2
+    }
+  },
+  "he_3p9um_scaling_ladder": [
+    {
+      "eta_scale": "0.25",
+      "E_pulse_mJ": "0.31250000",
+      "capillary_radius_um": "18.750000",
+      "pressure_bar": "677.20414",
+      "L_abs_mm": "1.5125308",
+      "L_med_3Labs_mm": "4.5375924",
+      "L_loss_EH11_mm": "0.97556541",
+      "L_med_over_L_loss": "4.6512435930545",
+      "delta_n_neutral_break": "0.0211032",
+      "ne_over_ncr_plasma": "0.0358755",
+      "quiver_nm": "30.4477",
+      "quiver_over_mfp_est": "9.95634"
+    },
+    {
+      "eta_scale": "0.5",
+      "E_pulse_mJ": "1.2500000",
+      "capillary_radius_um": "37.500000",
+      "pressure_bar": "169.30103",
+      "L_abs_mm": "6.0501231",
+      "L_med_3Labs_mm": "18.150369",
+      "L_loss_EH11_mm": "7.8045233",
+      "L_med_over_L_loss": "2.3256217965272",
+      "delta_n_neutral_break": "0.00527581",
+      "ne_over_ncr_plasma": "0.00896888",
+      "quiver_nm": "30.4477",
+      "quiver_over_mfp_est": "2.48908"
+    },
+    {
+      "eta_scale": "1",
+      "E_pulse_mJ": "5.0000000",
+      "capillary_radius_um": "75.000000",
+      "pressure_bar": "42.325259",
+      "L_abs_mm": "24.200493",
+      "L_med_3Labs_mm": "72.601478",
+      "L_loss_EH11_mm": "62.436186",
+      "L_med_over_L_loss": "1.1628108982636",
+      "delta_n_neutral_break": "0.00131895",
+      "ne_over_ncr_plasma": "0.00224222",
+      "quiver_nm": "30.4477",
+      "quiver_over_mfp_est": "0.622271"
+    },
+    {
+      "eta_scale": "2",
+      "E_pulse_mJ": "20.000000",
+      "capillary_radius_um": "150.00000",
+      "pressure_bar": "10.581315",
+      "L_abs_mm": "96.801970",
+      "L_med_3Labs_mm": "290.40591",
+      "L_loss_EH11_mm": "499.48949",
+      "L_med_over_L_loss": "0.58140544913181",
+      "delta_n_neutral_break": "0.000329738",
+      "ne_over_ncr_plasma": "0.000560555",
+      "quiver_nm": "30.4477",
+      "quiver_over_mfp_est": "0.155568"
+    },
+    {
+      "eta_scale": "4",
+      "E_pulse_mJ": "80.000000",
+      "capillary_radius_um": "300.00000",
+      "pressure_bar": "2.6453287",
+      "L_abs_mm": "387.20788",
+      "L_med_3Labs_mm": "1161.6236",
+      "L_loss_EH11_mm": "3995.9159",
+      "L_med_over_L_loss": "0.29070272456590",
+      "delta_n_neutral_break": "8.24345e-5",
+      "ne_over_ncr_plasma": "0.000140139",
+      "quiver_nm": "30.4477",
+      "quiver_over_mfp_est": "0.0388919"
+    }
+  ],
+  "wavelength_reduction_yield_leverage": [
+    {
+      "subset": "mono_1",
+      "kappa_cutoff_gain": "1.000000000",
+      "lambda_ratio": "1.000000000",
+      "yield_gain_x5p0": "1.000000000",
+      "yield_gain_x5p5": "1.000000000",
+      "yield_gain_x6p0": "1.000000000"
+    },
+    {
+      "subset": "two_1_3",
+      "kappa_cutoff_gain": "1.075739887",
+      "lambda_ratio": "0.9641539038",
+      "yield_gain_x5p0": "1.200240231",
+      "yield_gain_x5p5": "1.222348371",
+      "yield_gain_x6p0": "1.244863736"
+    },
+    {
+      "subset": "two_1_2",
+      "kappa_cutoff_gain": "1.132338167",
+      "lambda_ratio": "0.9397491185",
+      "yield_gain_x5p0": "1.364395772",
+      "yield_gain_x5p5": "1.407454622",
+      "yield_gain_x6p0": "1.451872362"
+    },
+    {
+      "subset": "three_1_2_3",
+      "kappa_cutoff_gain": "1.200756528",
+      "lambda_ratio": "0.9125833101",
+      "yield_gain_x5p0": "1.579928345",
+      "yield_gain_x5p5": "1.653869087",
+      "yield_gain_x6p0": "1.731270260"
+    },
+    {
+      "subset": "four_1_2_3_4",
+      "kappa_cutoff_gain": "1.244337385",
+      "lambda_ratio": "0.8964600192",
+      "yield_gain_x5p0": "1.727210911",
+      "yield_gain_x5p5": "1.824231330",
+      "yield_gain_x6p0": "1.926701553"
+    },
+    {
+      "subset": "L2_global_bound",
+      "kappa_cutoff_gain": "1.382383252",
+      "lambda_ratio": "0.8505224240",
+      "yield_gain_x5p0": "2.246834887",
+      "yield_gain_x5p5": "2.436286027",
+      "yield_gain_x6p0": "2.641711522"
+    }
+  ],
+  "caveat": "Single-atom wavelength-scaling leverage kappa^{x/2} holds ONLY when the multicolor waveform remains phase-locked across the interaction medium (constrained by Theorem 5) and ionization remains below eta_crit (constrained by Theorem 2).",
+  "checks": {
+    "sym_ok": true,
+    "loss_bonus_ok": true,
+    "leverage_ok": true,
+    "transparency_ok": true,
+    "all_pass": true
+  }
+}

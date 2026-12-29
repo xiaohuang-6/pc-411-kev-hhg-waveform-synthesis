@@ -1,0 +1,257 @@
+{
+  "schema": "pc-audit/1",
+  "problem": "PC-411",
+  "calculated_count": 13,
+  "flagged_count": 3,
+  "manual_count": 19,
+  "calculated": [
+    {
+      "id": "popmintchev2009_etacrit_Ar_0.8um",
+      "source": "arXiv:2404.01325 (PNAS 106, 10516, 2009), p. 8",
+      "computed_pct": "3.5007505",
+      "quoted_approx_pct": "4.0",
+      "rel_diff": "0.124812",
+      "pass": true
+    },
+    {
+      "id": "popmintchev2009_etacrit_Ar_1.3um",
+      "source": "arXiv:2404.01325 (PNAS 106, 10516, 2009), p. 8",
+      "computed_pct": "1.3483492",
+      "quoted_approx_pct": "1.5",
+      "rel_diff": "0.101101",
+      "pass": true
+    },
+    {
+      "id": "popmintchev2009_etacrit_Ne_0.8um",
+      "source": "arXiv:2404.01325 (PNAS 106, 10516, 2009), p. 8",
+      "computed_pct": "0.86041719",
+      "quoted_approx_pct": "1.0",
+      "rel_diff": "0.139583",
+      "pass": true
+    },
+    {
+      "id": "popmintchev2009_etacrit_Ne_1.3um",
+      "source": "arXiv:2404.01325 (PNAS 106, 10516, 2009), p. 8",
+      "computed_pct": "0.32688644",
+      "quoted_approx_pct": "0.4",
+      "rel_diff": "0.182784",
+      "pass": true
+    },
+    {
+      "id": "popmintchev2009_etacrit_He_0.8um",
+      "source": "arXiv:2404.01325 (PNAS 106, 10516, 2009), p. 8",
+      "computed_pct": "0.44924459",
+      "quoted_approx_pct": "0.5",
+      "rel_diff": "0.101511",
+      "pass": true
+    },
+    {
+      "id": "popmintchev2009_etacrit_He_1.3um",
+      "source": "arXiv:2404.01325 (PNAS 106, 10516, 2009), p. 8",
+      "computed_pct": "0.17021380",
+      "quoted_approx_pct": "0.2",
+      "rel_diff": "0.148931",
+      "pass": true
+    },
+    {
+      "id": "chang2019_eq2_ppm_8um",
+      "source": "arXiv:1904.10233 (2019), Eq. (2), p. 2",
+      "computed_eq2": "4.5550742e-5",
+      "computed_mansfield_extrap": "4.4960518e-5",
+      "quoted": "4.556e-5",
+      "rel_diff_eq2_vs_quoted": "0.000203214",
+      "rel_diff_mp_vs_eq2": "0.0129575",
+      "pass": true
+    },
+    {
+      "id": "popmintchev2012_he_35atm_implied_eta_frac",
+      "source": "arXiv:2403.19535 (Science 336, 1287, 2012), p. 2",
+      "pwg_eta0_atm": "3.5282593",
+      "experimental_pressure_atm": "35",
+      "implied_eta_over_etacrit": "0.89919259",
+      "pass": true
+    },
+    {
+      "id": "he_sellmeier_mansfield_vs_borzsonyi_0p8um",
+      "source": "JOSA 59, 199 (1969) vs Appl. Opt. 47, 4856 (2008)",
+      "mansfield_dn_stp": "3.480184888e-5",
+      "borzsonyi_dn_stp": "3.472326853e-5",
+      "rel_diff": "0.00225794",
+      "pass": true
+    },
+    {
+      "id": "constant1999_L3_Lc5_saturation_fraction",
+      "source": "Constant et al., PRL 82, 1668 (1999) / arXiv:2202.08202 Eq. (28)",
+      "Y_3_5_over_4": "0.4604986968",
+      "Y_3_inf_over_4": "0.6035267481",
+      "note": "Exact Y(3,5)/4 = 0.4605 (< 0.50); Y(3,inf)/4 = 0.6035; L_c >= 5.25 L_abs reaches Y_max/4 >= 0.50.",
+      "pass": true
+    },
+    {
+      "id": "weissenbilder2022_table1_Ar_q23",
+      "source": "arXiv:2202.08202 Table 1 & Eq. (30)",
+      "eta_calc_pct": "5.7573226",
+      "p0zR_calc_mbar_cm": "31.518617",
+      "eta_rel_diff": "0.0404462",
+      "p0zR_rel_diff": "0.125665",
+      "pass": true
+    },
+    {
+      "id": "weissenbilder2022_table1_Ne_q69",
+      "source": "arXiv:2202.08202 Table 1 & Eq. (30)",
+      "eta_calc_pct": "0.97874485",
+      "p0zR_calc_mbar_cm": "185.40363",
+      "eta_rel_diff": "0.0212552",
+      "p0zR_rel_diff": "0.0906096",
+      "pass": true
+    },
+    {
+      "id": "chang2019_collinear_m10_dephasing_ratio_4keV",
+      "source": "Theorem 5 applied to arXiv:1904.10233 parameters + NIST z02 (4 keV)",
+      "R_10_Ldeph_over_Labs": "0.00019411928",
+      "note": "Ratio << 1 implies collinear phase-matched capillary cannot sustain relative phase across 1 L_abs at 4 keV.",
+      "pass": true
+    }
+  ],
+  "flagged": [
+    {
+      "id": "flag_weissenbilder_small_eta_and_eq28_factor2",
+      "source": "arXiv:2202.08202 Eqs. (20), (28) & Table 1",
+      "issue": "Eq. (20) omits the (1-eta_fe) neutral depletion factor (giving A rather than A/(1+A), an A~5.8% relative shift for Ar q=23 at 810 nm, vs <0.12% for He at 1 keV). Eq. (28) drops the overall constant factor of 2 under proportional sign. Table 1 rounds 5.76% -> 6.0% and p0*zR 31.5 -> 28 mbar*cm (at T=300 K).",
+      "computed_A_shift_Ar_q23": "0.0575732",
+      "is_significant": true
+    },
+    {
+      "id": "flag_chang2019_single_atom_only",
+      "source": "arXiv:1904.10233 (2019), Abstract & Sec. 4",
+      "issue": "Single-atom SFA simulation at p_pm = 4.556e-5 explicitly defers macroscopic propagation. Theorem 5 shows collinear m=10 (8 um + 800 nm) dephases over R_10 ~ 0.0002 L_abs in a phase-matched He capillary at 4 keV, requiring either a sub-dephasing-length gas target/cell or dispersion locking.",
+      "computed_R10": "0.00019411928",
+      "is_significant": true
+    },
+    {
+      "id": "flag_roadmap_chipperfield_norm_distinction",
+      "source": "arXiv:2604.15085 Sec. 4 (pp. 25-26) citing Chipperfield 2009",
+      "issue": "Theorem 1 distinguishes fixed pulse energy (L^2 norm: global single-cycle supremum 4*pi^2/9 = 4.3865 = 1.3824x mono, NOT >3x) from fixed peak field (L^inf norm: bang-bang 2.1345x same-peak mono; larger ratios in literature arise when normalizing to peak amplitude or non-zero-mean/unconstrained-crest waveforms).",
+      "computed_L2_gain": "1.3823833",
+      "computed_Linf_gain": "2.1346152",
+      "is_significant": true
+    }
+  ],
+  "manual": [
+    {
+      "id": "M01",
+      "source": "https://arxiv.org/abs/2604.15085",
+      "kind": "manual_source_check",
+      "detail": "Roadmap on Attosecond Science (16 Apr 2026); Sec. 1 pp. 11-14 (hyperbola, scaling, 2-color), Sec. 4 pp. 25-29 (open keV synthesis question), Sec. 10 pp. 55-57 (MIR drivers 3-8 um, Fe:ZnSe, ZGP)."
+    },
+    {
+      "id": "M02",
+      "source": "https://arxiv.org/abs/2403.19535",
+      "kind": "manual_source_check",
+      "detail": "Popmintchev et al., Science 336, 1287-1291 (2012); 3.9 um, 80 fs, 10 mJ, 200 um ID (a=100 um) 5 cm capillary, He ~35 atm, >1.6 keV (>5000th order)."
+    },
+    {
+      "id": "M03",
+      "source": "https://arxiv.org/abs/2404.01325",
+      "kind": "manual_source_check",
+      "detail": "Popmintchev et al., PNAS 106, 10516-10521 (2009); Eq. (2) critical ionization, p_opt ~ lambda^2, h*nu_PM ~ lambda^{1.6-1.7}."
+    },
+    {
+      "id": "M04",
+      "source": "https://arxiv.org/abs/2202.08202",
+      "kind": "manual_source_check",
+      "detail": "Weissenbilder et al., Nat. Rev. Phys. 4, 713-722 (2022); Eqs. (6)-(32), Table 1, Fig. 6 hyperbola & Constant-1999 fit parameter varsigma=3."
+    },
+    {
+      "id": "M05",
+      "source": "https://arxiv.org/abs/1509.01369",
+      "kind": "manual_source_check",
+      "detail": "Heyl et al., Optica 3, 75-81 (2016); Eqs. (1)-(3) & Table 1 scale-invariant FME transformations."
+    },
+    {
+      "id": "M06",
+      "source": "https://arxiv.org/abs/1308.5510",
+      "kind": "manual_source_check",
+      "detail": "Haessler et al., PRX 4, 021028 (2014); experimental cycle-shaped waveform steering & quantum-trajectory control."
+    },
+    {
+      "id": "M07",
+      "source": "https://arxiv.org/abs/1904.10233",
+      "kind": "manual_source_check",
+      "detail": "Chang (2019); 8 um (34 fs, 2.18e14 W/cm^2) + 800 nm (3.4 fs, 7.27e13 W/cm^2), He p_pm=4.556e-5, >100x at 3.4-4 keV (single-atom SFA)."
+    },
+    {
+      "id": "M08",
+      "source": "https://arxiv.org/abs/2504.01112",
+      "kind": "manual_source_check",
+      "detail": "Morrill et al. (2025); 3 um 775 uJ 120 fs 1 kHz PPLN OPCPA driving Ar in low-loss AR-HCF up to 250-284 eV."
+    },
+    {
+      "id": "M09",
+      "source": "https://arxiv.org/abs/2504.16928",
+      "kind": "manual_source_check",
+      "detail": "Tross et al. (2025); experimental 800-400 & 800-266 nm vs single-color Ar HHG comparison (15-40 eV, short-trajectory divergence narrowing)."
+    },
+    {
+      "id": "M10",
+      "source": "https://physics.nist.gov/PhysRefData/XrayMassCoef/ElemTab/z02.html",
+      "kind": "manual_source_check",
+      "detail": "NIST X-ray Mass Attenuation He: 60.84 (1.0 keV), 16.76 (1.5 keV), 6.863 (2.0 keV), 2.007 (3.0 keV), 0.9329 (4.0 keV) cm^2/g."
+    },
+    {
+      "id": "M11",
+      "source": "https://physics.nist.gov/PhysRefData/XrayMassCoef/ElemTab/z10.html",
+      "kind": "manual_source_check",
+      "detail": "NIST X-ray Mass Attenuation Ne: 7409 (1.0 keV), 2666 (1.5 keV), 1243 (2.0 keV), 405.1 (3.0 keV) cm^2/g."
+    },
+    {
+      "id": "M12",
+      "source": "https://physics.nist.gov/PhysRefData/XrayMassCoef/ElemTab/z18.html",
+      "kind": "manual_source_check",
+      "detail": "NIST X-ray Mass Attenuation Ar: 3184 (1.0 keV), 1105 (1.5 keV), 512.0 (2.0 keV), 170.3 (3.0 keV) cm^2/g."
+    },
+    {
+      "id": "M13",
+      "source": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=He+I%3BNe+I%3BAr+I&units=1&format=2",
+      "kind": "manual_source_check",
+      "detail": "NIST ASD ionization energies: He I 24.587389011 eV, Ne I 21.564541 eV, Ar I 15.7596119 eV."
+    },
+    {
+      "id": "M14",
+      "source": "https://doi.org/10.1364/JOSA.59.000199",
+      "kind": "manual_source_check",
+      "detail": "Mansfield & Peck, JOSA 59, 199-203 (1969) via CC0 refractiveindex.info YAML: He n-1 = 0.01470091/(423.98 - lam^-2) (0.48-2.06 um, STP)."
+    },
+    {
+      "id": "M15",
+      "source": "https://doi.org/10.1364/AO.47.004856",
+      "kind": "manual_source_check",
+      "detail": "Borzsonyi et al., Appl. Opt. 47, 4856-4863 (2008) via CC0 refractiveindex.info YAML: He, Ne, Ar two-term Sellmeier (273 K, 100 kPa)."
+    },
+    {
+      "id": "M16",
+      "source": "https://doi.org/10.1364/JOSA.54.001362",
+      "kind": "manual_source_check",
+      "detail": "Peck & Fisher, JOSA 54, 1362-1364 (1964) via CC0 refractiveindex.info YAML: Ar n-1 = 6.7867e-5 + 3.0182943e-2/(144 - lam^-2) (STP)."
+    },
+    {
+      "id": "M17",
+      "source": "https://doi.org/10.1364/JOSA.55.001205",
+      "kind": "manual_source_check",
+      "detail": "Malitson, JOSA 55, 1205-1208 (1965) / Tan (1998) via CC0 refractiveindex.info YAML: fused silica Sellmeier (0.21-6.7 um, 293 K)."
+    },
+    {
+      "id": "M18",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/24873949/",
+      "kind": "manual_source_check",
+      "detail": "Jin et al., Nat. Commun. 5, 4003 (2014), abstract verified via NCBI E-utilities (1-2 orders of magnitude sub-keV enhancement with 2-/3-color fields)."
+    },
+    {
+      "id": "M19",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/40733922/",
+      "kind": "manual_source_check",
+      "detail": "Shim & Chang, Opt. Express 33, 31465-31481 (2025), DOI 10.1364/OE.567232, PubMed record verified via NCBI E-utilities (4 um + 400 nm He gas cell for 1.05-1.25 keV)."
+    }
+  ],
+  "all_calculated_pass": true
+}
