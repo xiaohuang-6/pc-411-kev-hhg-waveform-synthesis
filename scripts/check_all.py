@@ -4,7 +4,7 @@
 - Verifies SHA-256 manifest.json integrity
 - Re-checks all theorem JSON invariants dynamically (T1-T5 + audit_report.json)
 - Compiles & runs zero-dependency ISO C++17 crosscheck.cpp with -Werror and compares against Python
-- Runs 28 isolated tamper tests (in temporary directory, never mutating repo)
+- Runs 32 isolated tamper tests (in temporary directory, never mutating repo)
 - Checks zero .pyc/__pycache__ and zero forbidden PDF/.tex files inside repo
 """
 import hashlib
@@ -67,6 +67,10 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     # 3. Validate T1 invariants
     assert t1["checks"]["all_pass"] is True, "T1 all_pass false"
     assert t1["L2_global_bound"]["formula"] == "4*pi^2/9", "T1 formula mutated"
+    assert t1["L2_unconstrained_mean_DC_bound"]["formula"] == "pi^2", "T1 DC formula mutated"
+    assert t1["checks"]["dc_over_mono_gt3"] is True, "T1 DC gain <= 3"
+    assert abs(float(t1["L2_unconstrained_mean_DC_bound"]["ratio_over_zeromean_L2"]) - 2.25) < 1e-8, "T1 DC/zero-mean ratio wrong"
+    assert t1["sympy_proofs"]["f_dc_rms2_one"] is True and t1["sympy_proofs"]["f_dc_disp_zero"] is True and t1["sympy_proofs"]["f_dc_k_is_pi2"] is True, "T1 DC sympy proof failed"
     k_mono = float(t1["mono_exact"]["K_over_Urms"])
     k_l2 = float(t1["L2_global_bound"]["K_over_Urms"])
     k_12 = float(t1["band_limited_subsets"]["two_1_2"]["K_over_Urms"])
@@ -93,6 +97,20 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     assert float(r39["t1_opt_1w_3w"]["proxy_ratio_vs_mono"]) > 10.0, "T2 odd 1w+3w proxy gain missing"
     assert float(r39["t1_opt_1w_2w_3w"]["eta_ratio_at_fixed_mono_energy"]) > 10.0, "T2 ionization penalty missing"
     assert float(r39["t1_opt_1w_2w_3w"]["crest_factor"]) > float(r39["mono_1w"]["crest_factor"]), "T2 crest wrong"
+    assert t2["checks"]["opt_1w_2w_beats_t1_1w_3w"] is True, "T2 optimized 1w+2w check false"
+    assert t2["checks"]["opt_sym_ok"] is True, "T2 shift symmetry false"
+    assert t2["checks"]["opt_beats_mono_ok"] is True, "T2 opt beats mono false"
+    assert t2["checks"]["quad_conv_ok"] is True, "T2 quad conv false"
+    rev_ex1 = t2["reviewer_examples_3p9um"]["rev_1w_2w_r0p06_neg_sin"]
+    rev_ex2 = t2["reviewer_examples_3p9um"]["rev_1w_2w_r0p02_neg_sin"]
+    assert float(rev_ex1["proxy_ratio_vs_mono"]) > 40.0, "T2 rev_ex1 proxy too low"
+    assert float(rev_ex2["cutoff_refined_eV"]) > 1400.0, "T2 rev_ex2 cutoff too low"
+    opt39 = t2["ionization_constrained_optimization"]["3.9"]
+    assert float(opt39["1w_2w"]["best_cutoff"]["cutoff_refined_eV"]) > float(t2["reviewer_examples_3p9um"]["mono_1w_refined"]["cutoff_refined_eV"]), "T2 opt 1w+2w cutoff <= mono"
+    assert float(opt39["1w_3w"]["best_cutoff"]["cutoff_refined_eV"]) > float(opt39["1w_2w"]["best_cutoff"]["cutoff_refined_eV"]), "T2 opt 1w+3w cutoff <= 1w+2w"
+    assert float(opt39["1w_2w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]) >= float(rev_ex1["proxy_ratio_vs_mono"]), "T2 opt 1w+2w proxy below rev_ex1"
+    assert float(opt39["1w_2w_3w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]) >= float(opt39["1w_2w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]), "T2 3-color proxy < 1w+2w"
+    assert float(opt39["1w_2w_3w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]) >= float(opt39["1w_3w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]), "T2 3-color proxy < 1w+3w"
 
     # 5. Validate T3 invariants
     assert t3["checks"]["all_pass"] is True, "T3 all_pass false"
@@ -121,6 +139,10 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     for row in t5["collinear_EH11_nogo_table"]:
         assert float(row["R_exact_Ldeph_over_Labs"]) < 0.05, "T5 no-go ratio >= 0.05"
     assert float(t5["three_color_modal_compromise_3p9um"]["dephasing_length_gain_vs_EH11_m3"]) > 10.0, "T5 modal gain too low"
+    c3 = t5["three_color_modal_compromise_3p9um"]
+    assert float(c3["L_loss_EH11_1w_mm"]) < float(c3["L_abs_mm"]), "T5 EH11 loss length should be < L_abs at a=75 um"
+    assert float(c3["usable_Lmin_gain_with_loss_a75"]) < float(c3["dephasing_length_gain_vs_EH11_m3"]), "T5 loss-included gain must be < lossless gain"
+    assert float(c3["a_min_Lloss3_eq_Labs_um"]) > 180.0, "T5 a_min_Lloss3_eq_Labs_um out of range"
 
     # 8. Validate audit_report.json
     assert au["schema"] == "pc-audit/1", "audit schema wrong"
@@ -130,6 +152,8 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     assert au["manual_count"] == len(au["manual"]), "audit manual_count mismatch"
     for m in au["manual"]:
         assert "pass" not in m and "verified" not in m and "confirmed" not in m, f"manual entry has fake boolean: {m['id']}"
+    assert any(f["id"] == "flag_chipperfield_zero_mean_vs_dc_offset" for f in au["flagged"]), "Missing corrected Chipperfield flag"
+    assert not any("different-norm" in json.dumps(f).lower() for f in au["flagged"]), "Old unsupported different-norm wording found"
 
     # 9. Cross-check C++17 outputs vs Python JSON
     kv = parse_kv(cpp_out_text)
@@ -139,8 +163,12 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     assert abs(kv["T1_BAND_1_3"] - k_13) < 1e-8, "C++ T1_BAND_1_3 mismatch"
     assert abs(kv["T1_BAND_1_2_3"] - k_123) < 1e-8, "C++ T1_BAND_1_2_3 mismatch"
     assert abs(kv["T1_LINF_OWN"] - k_linf) < 1e-10, "C++ T1_LINF_OWN mismatch"
+    assert abs(kv["T1_L2_DC_EXACT"] - float(t1["L2_unconstrained_mean_DC_bound"]["K_over_Urms"])) < 1e-10, "C++ T1_L2_DC_EXACT mismatch"
+    assert kv["DC_RMS_ERR"] < 1e-12 and kv["DC_DISP_ERR"] < 1e-12, "C++ DC Simpson error too large"
     assert abs(kv["T2_ETA_CRIT_3P9"] - float(t2["wavelength_sweeps"]["3.9"]["eta_crit_1keV"])) / kv["T2_ETA_CRIT_3P9"] < 1e-9, "C++ T2 eta_crit mismatch"
     assert abs(kv["T2_MONO_ERMS_3P9"] - float(r39["mono_1w"]["E_rms_matched_eta_au"])) < 1e-8, "C++ T2 E_rms mismatch"
+    assert abs(kv["T2_EX1_ERMS"] - float(rev_ex1["E_rms_matched_eta_au"])) < 1e-8, "C++ T2 EX1 E_rms mismatch"
+    assert abs(kv["T2_EX1_CUT_EV"] - float(rev_ex1["cutoff_refined_eV"])) < 0.05, "C++ T2 EX1 cutoff mismatch"
     lc4 = float([r["L_opt_over_Labs"] for r in t3["constant_1999_optimal_lengths"] if float(r["Lc_over_Labs"]) == 4.0][0])
     assert abs(kv["T3_LOPT_LC4"] - lc4) < 1e-10, "C++ T3 L_opt mismatch"
     assert abs(kv["T3_PWG85_BAR"] - float(he39["pwg_eta85_bar"])) / kv["T3_PWG85_BAR"] < 1e-9, "C++ T3 pwg mismatch"
@@ -153,6 +181,11 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     assert abs(kv["T5_R3"] - float(r39_3["R_analytic_formula"])) < 1e-10, "C++ T5 R3 mismatch"
     assert abs(kv["T5_F22"] - float(t5["dual_pm_modal_locks"][0]["f_lock_analytic"])) < 1e-10, "C++ T5 f22 mismatch"
     assert abs(kv["T5_F33"] - float(t5["dual_pm_modal_locks"][2]["f_lock_analytic"])) < 1e-10, "C++ T5 f33 mismatch"
+    assert abs(kv["T5_LL1_MM"] - float(c3["L_loss_EH11_1w_mm"])) < 1e-5, "C++ T5 LL1 mismatch"
+    assert abs(kv["T5_LL2_MM"] - float(c3["L_loss_EH12_2w_mm"])) < 1e-5, "C++ T5 LL2 mismatch"
+    assert abs(kv["T5_LL3_MM"] - float(c3["L_loss_EH13_3w_mm"])) < 1e-5, "C++ T5 LL3 mismatch"
+    assert abs(kv["T5_LABS_MID_MM"] - float(c3["L_abs_mm"])) < 1e-5, "C++ T5 Labs_mid mismatch"
+    assert abs(kv["T5_AMIN_LL3_UM"] - float(c3["a_min_Lloss3_eq_Labs_um"])) < 1e-4, "C++ T5 a_min_ll3 mismatch"
 
     # 10. Trace schema check
     tpath = os.path.join(base_dir, "trace", "events.jsonl")
@@ -215,6 +248,10 @@ def run_tamper_tests(cpp_out_text: str) -> int:
             ("26_audit_pass_false", lambda b: mutate_json(b, "data/audit_report.json", lambda d: d.__setitem__("all_calculated_pass", False)), True),
             ("27_audit_manual_fake_bool", lambda b: mutate_json(b, "data/audit_report.json", lambda d: d["manual"][0].__setitem__("verified", True)), True),
             ("28_trace_bad_schema", lambda b: open(os.path.join(b, "trace/events.jsonl"), "w").write('{"schema":"bad"}\n'), True),
+            ("29_t1_dc_formula_bad", lambda b: mutate_json(b, "data/results_t1.json", lambda d: d["L2_unconstrained_mean_DC_bound"].__setitem__("formula", "4*pi^2")), True),
+            ("30_t2_rev_ex1_proxy_low", lambda b: mutate_json(b, "data/results_t2.json", lambda d: d["reviewer_examples_3p9um"]["rev_1w_2w_r0p06_neg_sin"].__setitem__("proxy_ratio_vs_mono", "10.0")), True),
+            ("31_t5_loss_ignored_a75", lambda b: mutate_json(b, "data/results_t5.json", lambda d: d["three_color_modal_compromise_3p9um"].__setitem__("usable_Lmin_gain_with_loss_a75", "50.0")), True),
+            ("32_audit_chipperfield_wrong_norm", lambda b: mutate_json(b, "data/audit_report.json", lambda d: d["flagged"][2].__setitem__("issue", "different-norm bound")), True),
         ]
 
     cases = make_cases()

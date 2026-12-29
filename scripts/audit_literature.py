@@ -216,16 +216,32 @@ def main() -> None:
             "is_significant": bool(R_10_8um_4kev < arb("1e-2")),
         }
     )
-    l2_gain = arb(t1["L2_global_bound"]["gain_over_mono"])
     linf_gain = arb(t1["Linf_fixed_peak_bang_bang"]["gain_over_same_peak_mono"])
+    # C8: Theorem 1 exact L^2 zero-mean vs unconstrained-mean (DC-offset) comparison vs Chipperfield 2009 open abstract
+    l2_zm_gain = arb(t1["L2_global_bound"]["gain_over_mono"])
+    l2_dc_gain = arb(t1["L2_unconstrained_mean_DC_bound"]["gain_over_mono"])
+    dc_over_zm = arb(t1["L2_unconstrained_mean_DC_bound"]["ratio_over_zeromean_L2"])
+    calculated.append(
+        {
+            "id": "chipperfield2009_dc_offset_L2_vs_zeromean",
+            "source": "Chipperfield et al., PRL 102, 063003 (2009), PMID 19257585 (open PubMed abstract) + Theorem 1",
+            "zero_mean_L2_gain_over_mono": arb_str(l2_zm_gain, 8),
+            "dc_offset_L2_gain_over_mono": arb_str(l2_dc_gain, 8),
+            "ratio_dc_over_zeromean": arb_str(dc_over_zm, 8),
+            "note": "Exact same L^2 norm <f^2>=1: dropping <f>=0 lifts single-cycle bound by 9/4 = 2.25x from 4*pi^2/9 (1.3824x mono) to pi^2 (3.1104x mono, linear ramp + DC offset f*_DC(u) = 3u - 1, matching abstract's 'over 3 times').",
+            "pass": bool(l2_dc_gain > arb(3) and l2_zm_gain < arb("1.5") and abs(dc_over_zm - arb("2.25")) < arb("1e-6")),
+        }
+    )
+
     flagged.append(
         {
-            "id": "flag_roadmap_chipperfield_norm_distinction",
-            "source": "arXiv:2604.15085 Sec. 4 (pp. 25-26) citing Chipperfield 2009",
-            "issue": "Theorem 1 distinguishes fixed pulse energy (L^2 norm: global single-cycle supremum 4*pi^2/9 = 4.3865 = 1.3824x mono, NOT >3x) from fixed peak field (L^inf norm: bang-bang 2.1345x same-peak mono; larger ratios in literature arise when normalizing to peak amplitude or non-zero-mean/unconstrained-crest waveforms).",
-            "computed_L2_gain": arb_str(l2_gain, 8),
+            "id": "flag_chipperfield_zero_mean_vs_dc_offset",
+            "source": "Chipperfield et al., PRL 102, 063003 (2009), PMID 19257585 (open abstract) & arXiv:2604.15085 Sec. 4",
+            "issue": "Corrects Revision-0 wording: we did not read the paywalled full text of Chipperfield et al. (2009) and withdraw describing it as using a different field norm. Its open PubMed abstract explicitly describes a linear ramp with a DC offset giving over 3x the sinusoidal recollision energy (using a longer-wavelength field to provide the offset). Theorem 1 proves that under the exact same L^2 norm <f^2>=1, relaxing zero-mean (<f>=0) to allow a DC offset (<f>=1/2) raises the single-cycle supremum by 9/4 = 2.25x from 4*pi^2/9 = 4.3865 (1.3824x mono) to pi^2 = 9.8696 (3.1104x mono). The L^infty bang-bang bound (2.1346x same-peak mono) is included solely as a mathematical norm comparison.",
+            "computed_L2_zeromean_gain": arb_str(l2_zm_gain, 8),
+            "computed_L2_dc_gain": arb_str(l2_dc_gain, 8),
             "computed_Linf_gain": arb_str(linf_gain, 8),
-            "is_significant": bool(l2_gain < arb("1.5") and linf_gain > l2_gain),
+            "is_significant": bool(l2_zm_gain < arb("1.5") and l2_dc_gain > arb(3)),
         }
     )
 
@@ -250,6 +266,7 @@ def main() -> None:
         {"id": "M17", "source": "https://doi.org/10.1364/JOSA.55.001205", "kind": "manual_source_check", "detail": "Malitson, JOSA 55, 1205-1208 (1965) / Tan (1998) via CC0 refractiveindex.info YAML: fused silica Sellmeier (0.21-6.7 um, 293 K)."},
         {"id": "M18", "source": "https://pubmed.ncbi.nlm.nih.gov/24873949/", "kind": "manual_source_check", "detail": "Jin et al., Nat. Commun. 5, 4003 (2014), abstract verified via NCBI E-utilities (1-2 orders of magnitude sub-keV enhancement with 2-/3-color fields)."},
         {"id": "M19", "source": "https://pubmed.ncbi.nlm.nih.gov/40733922/", "kind": "manual_source_check", "detail": "Shim & Chang, Opt. Express 33, 31465-31481 (2025), DOI 10.1364/OE.567232, PubMed record verified via NCBI E-utilities (4 um + 400 nm He gas cell for 1.05-1.25 keV)."},
+        {"id": "M20", "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19257585&retmode=xml", "kind": "manual_source_check", "detail": "Chipperfield et al., PRL 102, 063003 (2009), DOI 10.1103/PhysRevLett.102.063003, PMID 19257585; open PubMed abstract verified via NCBI E-utilities (linear ramp with DC offset, >3x sine recollision energy, longer-wavelength field for offset, 2.5x HHG cutoff at maintained yield). Full text not accessed."},
     ]
 
     all_calc_pass = all(c["pass"] for c in calculated)

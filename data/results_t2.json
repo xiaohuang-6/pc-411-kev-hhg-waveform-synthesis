@@ -1,7 +1,7 @@
 {
   "theorem": "T2_subcycle_adk_ionization_gating",
   "precision_dps": 80,
-  "scope_note": "Semiclassical three-step + static ADK single-atom return-flux proxy; not a full 3D-TDSE recombination-dipole calculation.",
+  "scope_note": "Semiclassical three-step + static ADK single-atom return-flux proxy; not a full 3D-TDSE recombination-dipole calculation. Revision 1 optimizes amplitude & phase of 1w+2w, 1w+3w, and 1w+2w+3w under identical eta_cycle = 0.5*eta_crit (both raw and non-caustic |dK/dti|>=0.5, cutoff>=1050 eV).",
   "nist_Ip_eV": {
     "He": "24.5873890110000",
     "Ne": "21.5645410000000",
@@ -548,6 +548,864 @@
       }
     }
   },
+  "reviewer_examples_3p9um": {
+    "mono_1w_refined": {
+      "name": "mono_1w_ref",
+      "params": {
+        "family": "mono"
+      },
+      "energy_err": "0",
+      "crest_factor": "1.414213562",
+      "E_rms_matched_eta_au": "0.0650623099903",
+      "I_avg_matched_eta_Wcm2": "2.971169701e+14",
+      "I_avg_ratio_vs_mono": "1.000000000",
+      "U_rms_matched_eta_eV": "421.9660387",
+      "k_max_refined": "3.173136567",
+      "cutoff_refined_eV": "1363.543256",
+      "reaches_1keV_at_matched_eta": true,
+      "n_short_1keV_paths": 2,
+      "min_dK_dti": "5.313944370",
+      "near_caustic_lt_0p5": false,
+      "proxy_matched_eta": "1.019740971e-5",
+      "proxy_ratio_vs_mono": "1.000000000",
+      "short_trajectories": [
+        {
+          "ti_cycles": "0.09009543270",
+          "tau_cycles": "0.5004554719",
+          "E_birth_au": "0.07765872529",
+          "selectivity_w_over_wavg": "0.2253347266",
+          "dK_dti": "5.313944370",
+          "proxy_contrib": "5.098704855e-6",
+          "k_err": "4.7988994e-20"
+        },
+        {
+          "ti_cycles": "0.5900954327",
+          "tau_cycles": "0.5004554719",
+          "E_birth_au": "0.07765872529",
+          "selectivity_w_over_wavg": "0.2253347266",
+          "dK_dti": "5.313944370",
+          "proxy_contrib": "5.098704855e-6",
+          "k_err": "4.7988994e-20"
+        }
+      ]
+    },
+    "rev_1w_2w_r0p06_neg_sin": {
+      "name": "rev_1w_2w_r0p06_neg_sin",
+      "params": {
+        "r2": "0.06",
+        "phi2_rad": "pi/2",
+        "form": "sqrt(2)*(sqrt(0.94)*cos(t) - sqrt(0.06)*sin(2t))"
+      },
+      "energy_err": "0e-80",
+      "crest_factor": "1.511854631",
+      "E_rms_matched_eta_au": "0.0615039474151",
+      "I_avg_matched_eta_Wcm2": "2.655060865e+14",
+      "I_avg_ratio_vs_mono": "0.8936079495",
+      "U_rms_matched_eta_eV": "377.0722066",
+      "k_max_refined": "3.529030813",
+      "cutoff_refined_eV": "1355.286825",
+      "reaches_1keV_at_matched_eta": true,
+      "n_short_1keV_paths": 2,
+      "min_dK_dti": "0.9768671949",
+      "near_caustic_lt_0p5": false,
+      "proxy_matched_eta": "0.0004451113073",
+      "proxy_ratio_vs_mono": "43.64944823",
+      "short_trajectories": [
+        {
+          "ti_cycles": "0.06146391219",
+          "tau_cycles": "0.5633316559",
+          "E_birth_au": "0.06325125283",
+          "selectivity_w_over_wavg": "0.002154028584",
+          "dK_dti": "6.281238144",
+          "proxy_contrib": "2.891071343e-8",
+          "k_err": "1.3645832e-18"
+        },
+        {
+          "ti_cycles": "0.5832736416",
+          "tau_cycles": "0.5526231770",
+          "E_birth_au": "0.09149088843",
+          "selectivity_w_over_wavg": "4.868757597",
+          "dK_dti": "0.9768671949",
+          "proxy_contrib": "0.0004450823965",
+          "k_err": "3.4729671e-19"
+        }
+      ]
+    },
+    "rev_1w_2w_r0p06_pos_sin": {
+      "name": "rev_1w_2w_r0p06_pos_sin",
+      "params": {
+        "r2": "0.06",
+        "phi2_rad": "-pi/2",
+        "form": "sqrt(2)*(sqrt(0.94)*cos(t) + sqrt(0.06)*sin(2t))"
+      },
+      "energy_err": "0e-80",
+      "crest_factor": "1.511854631",
+      "E_rms_matched_eta_au": "0.0615039474151",
+      "I_avg_matched_eta_Wcm2": "2.655060865e+14",
+      "I_avg_ratio_vs_mono": "0.8936079495",
+      "U_rms_matched_eta_eV": "377.0722066",
+      "k_max_refined": "3.529030813",
+      "cutoff_refined_eV": "1355.286825",
+      "reaches_1keV_at_matched_eta": true,
+      "n_short_1keV_paths": 2,
+      "min_dK_dti": "0.9768671949",
+      "near_caustic_lt_0p5": false,
+      "proxy_matched_eta": "0.0004451113073",
+      "proxy_ratio_vs_mono": "43.64944823",
+      "short_trajectories": [
+        {
+          "ti_cycles": "0.08327364163",
+          "tau_cycles": "0.5526231770",
+          "E_birth_au": "0.09149088843",
+          "selectivity_w_over_wavg": "4.868757597",
+          "dK_dti": "0.9768671949",
+          "proxy_contrib": "0.0004450823965",
+          "k_err": "3.4729671e-19"
+        },
+        {
+          "ti_cycles": "0.5614639122",
+          "tau_cycles": "0.5633316559",
+          "E_birth_au": "0.06325125283",
+          "selectivity_w_over_wavg": "0.002154028584",
+          "dK_dti": "6.281238144",
+          "proxy_contrib": "2.891071343e-8",
+          "k_err": "1.3645832e-18"
+        }
+      ]
+    },
+    "rev_1w_2w_r0p02_neg_sin": {
+      "name": "rev_1w_2w_r0p02_neg_sin",
+      "params": {
+        "r2_energy_frac": "0.02",
+        "a2_rms_amp": "0.1414213562",
+        "phi2_rad": "pi/2"
+      },
+      "energy_err": "0e-80",
+      "crest_factor": "1.452296157",
+      "E_rms_matched_eta_au": "0.0636617558638",
+      "I_avg_matched_eta_Wcm2": "2.844629609e+14",
+      "I_avg_ratio_vs_mono": "0.9574106816",
+      "U_rms_matched_eta_eV": "403.9947927",
+      "k_max_refined": "3.417233618",
+      "cutoff_refined_eV": "1405.131976",
+      "reaches_1keV_at_matched_eta": true,
+      "n_short_1keV_paths": 2,
+      "min_dK_dti": "4.126304422",
+      "near_caustic_lt_0p5": false,
+      "proxy_matched_eta": "4.535051502e-5",
+      "proxy_ratio_vs_mono": "4.447258304",
+      "short_trajectories": [
+        {
+          "ti_cycles": "0.07623793297",
+          "tau_cycles": "0.5309572001",
+          "E_birth_au": "0.06867927309",
+          "selectivity_w_over_wavg": "0.01565618985",
+          "dK_dti": "5.927810414",
+          "proxy_contrib": "2.659244726e-7",
+          "k_err": "7.9082096e-19"
+        },
+        {
+          "ti_cycles": "0.5943270619",
+          "tau_cycles": "0.4983467414",
+          "E_birth_au": "0.08572410250",
+          "selectivity_w_over_wavg": "1.527703900",
+          "dK_dti": "4.126304422",
+          "proxy_contrib": "4.508459054e-5",
+          "k_err": "9.9616006e-19"
+        }
+      ]
+    },
+    "rev_1w_2w_amp0p02_optphi": {
+      "name": "rev_1w_2w_amp0p02_optphi",
+      "params": {
+        "r2_energy_frac": "0.0004",
+        "a2_rms_amp": "0.02",
+        "phi2_rad": "1.919862"
+      },
+      "energy_err": "0e-80",
+      "crest_factor": "1.424497718",
+      "E_rms_matched_eta_au": "0.0650165048366",
+      "I_avg_matched_eta_Wcm2": "2.966987650e+14",
+      "I_avg_ratio_vs_mono": "0.9985924561",
+      "U_rms_matched_eta_eV": "421.3721029",
+      "k_max_refined": "3.217122157",
+      "cutoff_refined_eV": "1380.192918",
+      "reaches_1keV_at_matched_eta": true,
+      "n_short_1keV_paths": 2,
+      "min_dK_dti": "5.210876777",
+      "near_caustic_lt_0p5": false,
+      "proxy_matched_eta": "1.117858215e-5",
+      "proxy_ratio_vs_mono": "1.096217811",
+      "short_trajectories": [
+        {
+          "ti_cycles": "0.08969365647",
+          "tau_cycles": "0.5014110630",
+          "E_birth_au": "0.07588202726",
+          "selectivity_w_over_wavg": "0.1398516870",
+          "dK_dti": "5.396313988",
+          "proxy_contrib": "3.098373993e-6",
+          "k_err": "6.7509209e-20"
+        },
+        {
+          "ti_cycles": "0.5902423277",
+          "tau_cycles": "0.5003535725",
+          "E_birth_au": "0.07937486529",
+          "selectivity_w_over_wavg": "0.3499607114",
+          "dK_dti": "5.210876777",
+          "proxy_contrib": "8.080208152e-6",
+          "k_err": "3.4135768e-19"
+        }
+      ]
+    }
+  },
+  "ionization_constrained_optimization": {
+    "3.9": {
+      "mono_1w_refined": {
+        "name": "mono_1w_ref",
+        "params": {
+          "family": "mono"
+        },
+        "energy_err": "0",
+        "crest_factor": "1.414213562",
+        "E_rms_matched_eta_au": "0.0650623099903",
+        "I_avg_matched_eta_Wcm2": "2.971169701e+14",
+        "I_avg_ratio_vs_mono": "1.000000000",
+        "U_rms_matched_eta_eV": "421.9660387",
+        "k_max_refined": "3.173136567",
+        "cutoff_refined_eV": "1363.543256",
+        "reaches_1keV_at_matched_eta": true,
+        "n_short_1keV_paths": 2,
+        "min_dK_dti": "5.313944370",
+        "near_caustic_lt_0p5": false,
+        "proxy_matched_eta": "1.019740971e-5",
+        "proxy_ratio_vs_mono": "1.000000000",
+        "short_trajectories": [
+          {
+            "ti_cycles": "0.09009543270",
+            "tau_cycles": "0.5004554719",
+            "E_birth_au": "0.07765872529",
+            "selectivity_w_over_wavg": "0.2253347266",
+            "dK_dti": "5.313944370",
+            "proxy_contrib": "5.098704855e-6",
+            "k_err": "4.7988994e-20"
+          },
+          {
+            "ti_cycles": "0.5900954327",
+            "tau_cycles": "0.5004554719",
+            "E_birth_au": "0.07765872529",
+            "selectivity_w_over_wavg": "0.2253347266",
+            "dK_dti": "5.313944370",
+            "proxy_contrib": "5.098704855e-6",
+            "k_err": "4.7988994e-20"
+          }
+        ]
+      },
+      "1w_2w": {
+        "best_cutoff": {
+          "name": "opt_1w_2w_max_cutoff",
+          "params": {
+            "r2": "0.0129285714",
+            "a2": "0.1137038760",
+            "phi2_rad": "1.6516960207"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.451399551",
+          "E_rms_matched_eta_au": "0.0641027297197",
+          "I_avg_matched_eta_Wcm2": "2.884174601e+14",
+          "I_avg_ratio_vs_mono": "0.9707202520",
+          "U_rms_matched_eta_eV": "409.6109794",
+          "k_max_refined": "3.383152382",
+          "cutoff_refined_eV": "1410.363750",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "4.426184153",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "3.553916114e-5",
+          "proxy_ratio_vs_mono": "3.485116530",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.08084102284",
+              "tau_cycles": "0.5211095354",
+              "E_birth_au": "0.06952465555",
+              "selectivity_w_over_wavg": "0.02073113997",
+              "dK_dti": "5.770680960",
+              "proxy_contrib": "3.826080783e-7",
+              "k_err": "1.3250873e-18"
+            },
+            {
+              "ti_cycles": "0.5929407762",
+              "tau_cycles": "0.4990428538",
+              "E_birth_au": "0.08491959106",
+              "selectivity_w_over_wavg": "1.283229141",
+              "dK_dti": "4.426184153",
+              "proxy_contrib": "3.515655307e-5",
+              "k_err": "1.5398945e-18"
+            }
+          ]
+        },
+        "best_proxy_noncaustic": {
+          "name": "opt_1w_2w_max_proxy_noncaustic",
+          "params": {
+            "r2": "0.0517857143",
+            "a2": "0.2275647475",
+            "phi2_rad": "1.7436960207",
+            "constraint": "cutoff>=1050eV and |dK/dti|>=0.5"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.540844481",
+          "E_rms_matched_eta_au": "0.0616314359111",
+          "I_avg_matched_eta_Wcm2": "2.666079362e+14",
+          "I_avg_ratio_vs_mono": "0.8973164207",
+          "U_rms_matched_eta_eV": "378.6370555",
+          "k_max_refined": "3.531091035",
+          "cutoff_refined_eV": "1361.589301",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "0.6555736439",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0008276390379",
+          "proxy_ratio_vs_mono": "81.16169316",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.06884775712",
+              "tau_cycles": "0.5494307796",
+              "E_birth_au": "0.05996922208",
+              "selectivity_w_over_wavg": "0.0005444366396",
+              "dK_dti": "5.842374239",
+              "proxy_contrib": "8.467673278e-9",
+              "k_err": "1.2136775e-18"
+            },
+            {
+              "ti_cycles": "0.5745225725",
+              "tau_cycles": "0.5805636672",
+              "E_birth_au": "0.09349809975",
+              "selectivity_w_over_wavg": "7.044699831",
+              "dK_dti": "0.6555736439",
+              "proxy_contrib": "0.0008276305702",
+              "k_err": "1.6858550e-19"
+            }
+          ]
+        },
+        "best_proxy_raw": {
+          "name": "opt_1w_2w_max_proxy_raw",
+          "params": {
+            "r2": "0.0517857143",
+            "a2": "0.2275647475",
+            "phi2_rad": "1.7436960207"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.540844481",
+          "E_rms_matched_eta_au": "0.0616314359111",
+          "I_avg_matched_eta_Wcm2": "2.666079362e+14",
+          "I_avg_ratio_vs_mono": "0.8973164207",
+          "U_rms_matched_eta_eV": "378.6370555",
+          "k_max_refined": "3.531091035",
+          "cutoff_refined_eV": "1361.589301",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "0.6555736439",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0008276390379",
+          "proxy_ratio_vs_mono": "81.16169316",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.06884775712",
+              "tau_cycles": "0.5494307796",
+              "E_birth_au": "0.05996922208",
+              "selectivity_w_over_wavg": "0.0005444366396",
+              "dK_dti": "5.842374239",
+              "proxy_contrib": "8.467673278e-9",
+              "k_err": "1.2136775e-18"
+            },
+            {
+              "ti_cycles": "0.5745225725",
+              "tau_cycles": "0.5805636672",
+              "E_birth_au": "0.09349809975",
+              "selectivity_w_over_wavg": "7.044699831",
+              "dK_dti": "0.6555736439",
+              "proxy_contrib": "0.0008276305702",
+              "k_err": "1.6858550e-19"
+            }
+          ]
+        }
+      },
+      "1w_3w": {
+        "best_cutoff": {
+          "name": "opt_1w_3w_max_cutoff",
+          "params": {
+            "r3": "0.0477857143",
+            "a3": "0.2185994380",
+            "phi3_rad": "3.1835926536"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.225028914",
+          "E_rms_matched_eta_au": "0.0737438511635",
+          "I_avg_matched_eta_Wcm2": "3.816982151e+14",
+          "I_avg_ratio_vs_mono": "1.284673221",
+          "U_rms_matched_eta_eV": "542.0884702",
+          "k_max_refined": "3.304394413",
+          "cutoff_refined_eV": "1815.861501",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "5.486224279",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0002010647787",
+          "proxy_ratio_vs_mono": "19.71724040",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.1075763623",
+              "tau_cycles": "0.4733136202",
+              "E_birth_au": "0.09030090354",
+              "selectivity_w_over_wavg": "3.880444642",
+              "dK_dti": "5.486224279",
+              "proxy_contrib": "0.0001005323894",
+              "k_err": "9.7319980e-19"
+            },
+            {
+              "ti_cycles": "0.6075763623",
+              "tau_cycles": "0.4733136202",
+              "E_birth_au": "0.09030090354",
+              "selectivity_w_over_wavg": "3.880444642",
+              "dK_dti": "5.486224279",
+              "proxy_contrib": "0.0001005323894",
+              "k_err": "9.7319980e-19"
+            }
+          ]
+        },
+        "best_proxy_noncaustic": {
+          "name": "opt_1w_3w_max_proxy_noncaustic",
+          "params": {
+            "r3": "0.0611428571",
+            "a3": "0.2472708174",
+            "phi3_rad": "3.4033920414",
+            "constraint": "cutoff>=1050eV and |dK/dti|>=0.5"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.300009886",
+          "E_rms_matched_eta_au": "0.0718818797524",
+          "I_avg_matched_eta_Wcm2": "3.626664255e+14",
+          "I_avg_ratio_vs_mono": "1.220618349",
+          "U_rms_matched_eta_eV": "515.0594894",
+          "k_max_refined": "3.345152801",
+          "cutoff_refined_eV": "1747.540083",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "6.653796855",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0002759833083",
+          "proxy_ratio_vs_mono": "27.06406001",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.1047627473",
+              "tau_cycles": "0.4856390084",
+              "E_birth_au": "0.09344512679",
+              "selectivity_w_over_wavg": "6.977791253",
+              "dK_dti": "6.653796855",
+              "proxy_contrib": "0.0001379916542",
+              "k_err": "7.3501180e-19"
+            },
+            {
+              "ti_cycles": "0.6047627473",
+              "tau_cycles": "0.4856390084",
+              "E_birth_au": "0.09344512679",
+              "selectivity_w_over_wavg": "6.977791253",
+              "dK_dti": "6.653796855",
+              "proxy_contrib": "0.0001379916542",
+              "k_err": "7.3501180e-19"
+            }
+          ]
+        },
+        "best_proxy_raw": {
+          "name": "opt_1w_3w_max_proxy_raw",
+          "params": {
+            "r3": "0.2200000000",
+            "a3": "0.4690415760",
+            "phi3_rad": "4.4505895926"
+          },
+          "energy_err": "0e-79",
+          "crest_factor": "1.722919849",
+          "E_rms_matched_eta_au": "0.0555284540479",
+          "I_avg_matched_eta_Wcm2": "2.164211327e+14",
+          "I_avg_ratio_vs_mono": "0.7284038089",
+          "U_rms_matched_eta_eV": "307.3616698",
+          "k_max_refined": "3.249349899",
+          "cutoff_refined_eV": "1023.313000",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "4.489996081",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0003358396552",
+          "proxy_ratio_vs_mono": "32.93381994",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.07683708269",
+              "tau_cycles": "0.5877301533",
+              "E_birth_au": "0.09557572352",
+              "selectivity_w_over_wavg": "10.15632952",
+              "dK_dti": "4.489996081",
+              "proxy_contrib": "0.0001679198276",
+              "k_err": "8.1961830e-19"
+            },
+            {
+              "ti_cycles": "0.5768370827",
+              "tau_cycles": "0.5877301533",
+              "E_birth_au": "0.09557572352",
+              "selectivity_w_over_wavg": "10.15632952",
+              "dK_dti": "4.489996081",
+              "proxy_contrib": "0.0001679198276",
+              "k_err": "8.1961830e-19"
+            }
+          ]
+        }
+      },
+      "1w_2w_3w": {
+        "best_cutoff": {
+          "name": "opt_1w_2w_3w_max_cutoff",
+          "params": {
+            "r2": "0.0010000000",
+            "phi2_rad": "2.4461944902",
+            "r3": "0.0490000000",
+            "phi3_rad": "3.1815926536"
+          },
+          "energy_err": "0e-79",
+          "crest_factor": "1.261580087",
+          "E_rms_matched_eta_au": "0.0733760556331",
+          "I_avg_matched_eta_Wcm2": "3.779002901e+14",
+          "I_avg_ratio_vs_mono": "1.271890629",
+          "U_rms_matched_eta_eV": "536.6946504",
+          "k_max_refined": "3.359344814",
+          "cutoff_refined_eV": "1827.529779",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "5.477714790",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0002016986960",
+          "proxy_ratio_vs_mono": "19.77940494",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.1095174327",
+              "tau_cycles": "0.4717736324",
+              "E_birth_au": "0.08725917359",
+              "selectivity_w_over_wavg": "2.111651398",
+              "dK_dti": "5.573290621",
+              "proxy_contrib": "5.438193010e-5",
+              "k_err": "3.5520443e-19"
+            },
+            {
+              "ti_cycles": "0.6045962857",
+              "tau_cycles": "0.4801337371",
+              "E_birth_au": "0.09254795025",
+              "selectivity_w_over_wavg": "5.926430358",
+              "dK_dti": "5.477714790",
+              "proxy_contrib": "0.0001473167659",
+              "k_err": "7.4647357e-19"
+            }
+          ]
+        },
+        "best_proxy_noncaustic": {
+          "name": "opt_1w_2w_3w_max_proxy_noncaustic",
+          "params": {
+            "r2": "0.0517857143",
+            "phi2_rad": "1.7436960207",
+            "r3": "0.0000000000",
+            "phi3_rad": "0.0000000000",
+            "constraint": "cutoff>=1050eV and |dK/dti|>=0.5"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.540844481",
+          "E_rms_matched_eta_au": "0.0616314359111",
+          "I_avg_matched_eta_Wcm2": "2.666079362e+14",
+          "I_avg_ratio_vs_mono": "0.8973164207",
+          "U_rms_matched_eta_eV": "378.6370555",
+          "k_max_refined": "3.531091035",
+          "cutoff_refined_eV": "1361.589301",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "0.6555736439",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0008276390379",
+          "proxy_ratio_vs_mono": "81.16169316",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.06884775712",
+              "tau_cycles": "0.5494307796",
+              "E_birth_au": "0.05996922208",
+              "selectivity_w_over_wavg": "0.0005444366396",
+              "dK_dti": "5.842374239",
+              "proxy_contrib": "8.467673278e-9",
+              "k_err": "1.2136775e-18"
+            },
+            {
+              "ti_cycles": "0.5745225725",
+              "tau_cycles": "0.5805636672",
+              "E_birth_au": "0.09349809975",
+              "selectivity_w_over_wavg": "7.044699831",
+              "dK_dti": "0.6555736439",
+              "proxy_contrib": "0.0008276305702",
+              "k_err": "1.6858550e-19"
+            }
+          ]
+        },
+        "best_proxy_raw": {
+          "name": "opt_1w_2w_3w_max_proxy_raw",
+          "params": {
+            "r2": "0.0517857143",
+            "phi2_rad": "1.7436960207",
+            "r3": "0.0000000000",
+            "phi3_rad": "0.0000000000"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.540844481",
+          "E_rms_matched_eta_au": "0.0616314359111",
+          "I_avg_matched_eta_Wcm2": "2.666079362e+14",
+          "I_avg_ratio_vs_mono": "0.8973164207",
+          "U_rms_matched_eta_eV": "378.6370555",
+          "k_max_refined": "3.531091035",
+          "cutoff_refined_eV": "1361.589301",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "0.6555736439",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0008276390379",
+          "proxy_ratio_vs_mono": "81.16169316",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.06884775712",
+              "tau_cycles": "0.5494307796",
+              "E_birth_au": "0.05996922208",
+              "selectivity_w_over_wavg": "0.0005444366396",
+              "dK_dti": "5.842374239",
+              "proxy_contrib": "8.467673278e-9",
+              "k_err": "1.2136775e-18"
+            },
+            {
+              "ti_cycles": "0.5745225725",
+              "tau_cycles": "0.5805636672",
+              "E_birth_au": "0.09349809975",
+              "selectivity_w_over_wavg": "7.044699831",
+              "dK_dti": "0.6555736439",
+              "proxy_contrib": "0.0008276305702",
+              "k_err": "1.6858550e-19"
+            }
+          ]
+        }
+      }
+    },
+    "3.0": {
+      "mono_1w_refined": {
+        "name": "mono_1w_ref",
+        "params": {
+          "family": "mono"
+        },
+        "energy_err": "0",
+        "crest_factor": "1.414213562",
+        "E_rms_matched_eta_au": "0.0681093651783",
+        "I_avg_matched_eta_Wcm2": "3.255983275e+14",
+        "I_avg_ratio_vs_mono": "1.000000000",
+        "U_rms_matched_eta_eV": "273.6185279",
+        "k_max_refined": "3.173136567",
+        "cutoff_refined_eV": "892.8163451",
+        "reaches_1keV_at_matched_eta": false,
+        "n_short_1keV_paths": 0,
+        "min_dK_dti": "none",
+        "near_caustic_lt_0p5": false,
+        "proxy_matched_eta": "0",
+        "proxy_ratio_vs_mono": "0",
+        "short_trajectories": []
+      },
+      "1w_2w": {
+        "best_cutoff": {
+          "name": "opt_1w_2w_max_cutoff",
+          "params": {
+            "r2": "0.0132857143",
+            "a2": "0.1152636729",
+            "phi2_rad": "1.6596960207"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.453350073",
+          "E_rms_matched_eta_au": "0.0670862150924",
+          "I_avg_matched_eta_Wcm2": "3.158894206e+14",
+          "I_avg_ratio_vs_mono": "0.9701813365",
+          "U_rms_matched_eta_eV": "265.4595890",
+          "k_max_refined": "3.386114965",
+          "cutoff_refined_eV": "923.4640760",
+          "reaches_1keV_at_matched_eta": false,
+          "n_short_1keV_paths": 0,
+          "min_dK_dti": "none",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0",
+          "proxy_ratio_vs_mono": "0",
+          "short_trajectories": []
+        }
+      },
+      "1w_3w": {
+        "best_cutoff": {
+          "name": "opt_1w_3w_max_cutoff",
+          "params": {
+            "r3": "0.0482857143",
+            "a3": "0.2197401062",
+            "phi3_rad": "3.1904923475"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.227362391",
+          "E_rms_matched_eta_au": "0.0770746477794",
+          "I_avg_matched_eta_Wcm2": "4.169573157e+14",
+          "I_avg_ratio_vs_mono": "1.280588014",
+          "U_rms_matched_eta_eV": "350.3926072",
+          "k_max_refined": "3.305784589",
+          "cutoff_refined_eV": "1182.909870",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "5.507082543",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0001453026927",
+          "proxy_ratio_vs_mono": "0",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.08099859102",
+              "tau_cycles": "0.5705581839",
+              "E_birth_au": "0.09297673598",
+              "selectivity_w_over_wavg": "2.917624747",
+              "dK_dti": "5.507082543",
+              "proxy_contrib": "7.265134636e-5",
+              "k_err": "1.4603647e-18"
+            },
+            {
+              "ti_cycles": "0.5809985910",
+              "tau_cycles": "0.5705581839",
+              "E_birth_au": "0.09297673598",
+              "selectivity_w_over_wavg": "2.917624747",
+              "dK_dti": "5.507082543",
+              "proxy_contrib": "7.265134636e-5",
+              "k_err": "1.4603647e-18"
+            }
+          ]
+        }
+      },
+      "1w_2w_3w": {
+        "best_cutoff": {
+          "name": "opt_1w_2w_3w_max_cutoff",
+          "params": {
+            "r2": "0.0010000000",
+            "phi2_rad": "2.3611944902",
+            "r3": "0.0470000000",
+            "phi3_rad": "3.1715926536"
+          },
+          "energy_err": "0e-79",
+          "crest_factor": "1.259517733",
+          "E_rms_matched_eta_au": "0.0767132788842",
+          "I_avg_matched_eta_Wcm2": "4.130566250e+14",
+          "I_avg_ratio_vs_mono": "1.268607944",
+          "U_rms_matched_eta_eV": "347.1146382",
+          "k_max_refined": "3.360903775",
+          "cutoff_refined_eV": "1191.206287",
+          "reaches_1keV_at_matched_eta": true,
+          "n_short_1keV_paths": 2,
+          "min_dK_dti": "5.222640765",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0.0001391521317",
+          "proxy_ratio_vs_mono": "0",
+          "short_trajectories": [
+            {
+              "ti_cycles": "0.08213719735",
+              "tau_cycles": "0.5672292766",
+              "E_birth_au": "0.08891948259",
+              "selectivity_w_over_wavg": "1.346803516",
+              "dK_dti": "5.443295328",
+              "proxy_contrib": "3.453043629e-5",
+              "k_err": "1.5731825e-18"
+            },
+            {
+              "ti_cycles": "0.5775612809",
+              "tau_cycles": "0.5814416659",
+              "E_birth_au": "0.09504507518",
+              "selectivity_w_over_wavg": "4.216913777",
+              "dK_dti": "5.222640765",
+              "proxy_contrib": "0.0001046216954",
+              "k_err": "1.1832061e-18"
+            }
+          ]
+        }
+      }
+    },
+    "2.0": {
+      "mono_1w_refined": {
+        "name": "mono_1w_ref",
+        "params": {
+          "family": "mono"
+        },
+        "energy_err": "0",
+        "crest_factor": "1.414213562",
+        "E_rms_matched_eta_au": "0.0734241478581",
+        "I_avg_matched_eta_Wcm2": "3.783958202e+14",
+        "I_avg_ratio_vs_mono": "1.000000000",
+        "U_rms_matched_eta_eV": "141.3276537",
+        "k_max_refined": "3.173136567",
+        "cutoff_refined_eV": "473.0393348",
+        "reaches_1keV_at_matched_eta": false,
+        "n_short_1keV_paths": 0,
+        "min_dK_dti": "none",
+        "near_caustic_lt_0p5": false,
+        "proxy_matched_eta": "0",
+        "proxy_ratio_vs_mono": "0",
+        "short_trajectories": []
+      },
+      "1w_2w": {
+        "best_cutoff": {
+          "name": "opt_1w_2w_max_cutoff",
+          "params": {
+            "r2": "0.0134285714",
+            "a2": "0.1158817131",
+            "phi2_rad": "1.6636960207"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.454247767",
+          "E_rms_matched_eta_au": "0.0723303013432",
+          "I_avg_matched_eta_Wcm2": "3.672053919e+14",
+          "I_avg_ratio_vs_mono": "0.9704266599",
+          "U_rms_matched_eta_eV": "137.1481229",
+          "k_max_refined": "3.387338673",
+          "cutoff_refined_eV": "489.1545297",
+          "reaches_1keV_at_matched_eta": false,
+          "n_short_1keV_paths": 0,
+          "min_dK_dti": "none",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0",
+          "proxy_ratio_vs_mono": "0",
+          "short_trajectories": []
+        }
+      },
+      "1w_3w": {
+        "best_cutoff": {
+          "name": "opt_1w_3w_max_cutoff",
+          "params": {
+            "r3": "0.0492857143",
+            "a3": "0.2220038610",
+            "phi3_rad": "3.1915926536"
+          },
+          "energy_err": "0e-80",
+          "crest_factor": "1.228467678",
+          "E_rms_matched_eta_au": "0.0828895109473",
+          "I_avg_matched_eta_Wcm2": "4.822449130e+14",
+          "I_avg_ratio_vs_mono": "1.274445666",
+          "U_rms_matched_eta_eV": "180.1144157",
+          "k_max_refined": "3.306027450",
+          "cutoff_refined_eV": "620.0505915",
+          "reaches_1keV_at_matched_eta": false,
+          "n_short_1keV_paths": 0,
+          "min_dK_dti": "none",
+          "near_caustic_lt_0p5": false,
+          "proxy_matched_eta": "0",
+          "proxy_ratio_vs_mono": "0",
+          "short_trajectories": []
+        }
+      }
+    }
+  },
+  "quadrature_convergence_check": {
+    "mono_erms_rel_diff_240_vs_720": "0e-79",
+    "rev_ex1_erms_rel_diff_240_vs_720": "0e-79"
+  },
   "checks": {
     "norm_ok": true,
     "all_traj_ok": true,
@@ -556,6 +1414,10 @@
     "ionization_penalty_ok": true,
     "flat_top_ok": true,
     "odd_1w_3w_ok": true,
+    "opt_1w_2w_beats_t1_1w_3w": true,
+    "opt_sym_ok": true,
+    "opt_beats_mono_ok": true,
+    "quad_conv_ok": true,
     "all_pass": true
   }
 }

@@ -31,7 +31,16 @@
     "v_bb_linf": "-sqrt(2)*pi + 2*pi",
     "k_bb_own_urms_expr": "pi**2*(2 - sqrt(2))**2",
     "k_bb_same_peak_expr": "2*pi**2*(2 - sqrt(2))**2",
-    "h0_star_minus_hinf_max_pos": true
+    "h0_star_minus_hinf_max_pos": true,
+    "h_dc_formula": "pi**2*s",
+    "h_dc_matches_pi2_s": true,
+    "f_dc_mean": "1/2",
+    "f_dc_rms2_one": true,
+    "f_dc_disp_zero": true,
+    "f_dc_k_is_pi2": true,
+    "f_dc_min": "-1",
+    "f_dc_max": "2",
+    "dc_over_zeromean_ratio": "9/4"
   },
   "mono_exact": {
     "theta_i_rad": "0.31340754745393395158714423335375787",
@@ -45,6 +54,7 @@
     "residual_stat": "0e-114"
   },
   "L2_global_bound": {
+    "constraint": "zero-mean <f>=0, unit energy <f^2>=1",
     "formula": "4*pi^2/9",
     "s_star": "2/3",
     "tau_star_rad": "4.1887902047863909846168578443726705",
@@ -54,13 +64,27 @@
     "crest_factor": "2",
     "n_inf_zero_drift_bound": "3.2898681336964528729448303332920504"
   },
+  "L2_unconstrained_mean_DC_bound": {
+    "constraint": "unconstrained mean <f> in R (DC offset allowed), unit energy <f^2>=1",
+    "formula": "pi^2",
+    "hs_formula": "pi^2*s",
+    "s_limit": "1-",
+    "optimizer_form": "f*_DC(u) = 3*u - 1 on u = theta/(2*pi) in [0,1]",
+    "mean_f": "1/2",
+    "crest_factor": "2",
+    "K_over_Urms": "9.8696044010893586188344909998761511",
+    "gain_over_mono": "3.1103623161797630362",
+    "ratio_over_zeromean_L2": "2.2500000000000000000",
+    "note": "Matches the linear-ramp-plus-DC-offset ideal waveform and >3x recollision-energy enhancement reported in the open abstract of Chipperfield et al., PRL 102, 063003 (2009), PMID 19257585; relaxing zero-mean (not changing the L^2 norm) accounts for the 9/4 = 2.25x gap from 4*pi^2/9 to pi^2."
+  },
   "Linf_fixed_peak_bang_bang": {
     "tau_rad": "4.44288293815836624701588099006",
     "a_rad": "1.30129028456857300855323760678",
     "K_over_own_Urms": "3.38671280942511543974645850990",
     "K_over_same_peak_mono_Up": "6.77342561885023087949291701980",
     "gain_over_same_peak_mono": "2.1346152226722468673",
-    "below_L2_bound": true
+    "below_L2_bound": true,
+    "note": "Mathematical fixed-peak (L^inf) norm comparison only; not attributed to Chipperfield et al. (2009)."
   },
   "multicycle_L2_scan": [
     {
@@ -547,6 +571,7 @@
     "sym_all_ok": true,
     "hierarchy_ok": true,
     "odd_hierarchy_ok": true,
+    "dc_over_mono_gt3": true,
     "all_pass": true
   }
 }

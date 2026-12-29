@@ -2,7 +2,7 @@
 
 **Problem:** `PC-411` (`PC-000411`) — *Efficient waveform synthesis for keV high harmonics in gases*  
 **Question:** *What multicolor laser waveform and gas geometry maximize phase-matched high-harmonic X-ray yield near one kiloelectronvolt for fixed pulse energy?*  
-**Scope:** Strictly a **partial result** on `PC-411`. We establish five rigorous analytical/high-precision numerical theorems covering (T1) energy-constrained cutoff bounds and band-limited waveform synthesis, (T2) sub-cycle ADK ionization gating and the critical-ionization crest-factor trade-off, (T3) macroscopic phase matching, Constant-1999 absorption saturation, and Marcatili capillary geometry, (T4) multicolor Forward Maxwell Equation scale invariance and yield leverage, and (T5) multicolor co-propagation dephasing no-go ratios plus an exact dual-phase-matched $\mathrm{EH}_{11}(\omega) + \mathrm{EH}_{1n}(m\omega)$ modal-dispersion phase-locking condition. Global unconstrained 3D-TDSE + Maxwell optimization over arbitrary non-periodic pulses, all gas mixtures, and full experimental beamline losses remains open (`arXiv:2604.15085`, Sec. 4, pp. 25–27).
+**Scope:** Strictly a **partial result** on `PC-411`. We establish five rigorous analytical/high-precision numerical theorems covering (T1) energy-constrained cutoff bounds (both zero-mean $4\pi^2/9$ and DC-offset-allowed $\pi^2$, clarifying the relation to Chipperfield et al. 2009) and band-limited waveform synthesis, (T2) sub-cycle ADK ionization gating, the crest-factor trade-off, and ionization-constrained amplitude/phase optimization of $\omega+2\omega$, $\omega+3\omega$, and $\omega+2\omega+3\omega$, (T3) macroscopic phase matching, Constant-1999 absorption saturation, and Marcatili capillary geometry, (T4) multicolor Forward Maxwell Equation scale invariance and yield leverage, and (T5) multicolor co-propagation dephasing no-go ratios plus dual-phase-matched $\mathrm{EH}_{11}(\omega) + \mathrm{EH}_{1n}(m\omega)$ modal-dispersion phase locking with capillary attenuation and radius trade-offs included. Global unconstrained 3D-TDSE + Maxwell optimization over arbitrary non-periodic pulses, all gas mixtures, and full experimental beamline losses remains open (`arXiv:2604.15085`, Sec. 4, pp. 25–27).
 
 All symbolic identities are certified to exact `0` in `SymPy 1.14.0`; numerical proofs use `python-flint 0.9.0` Arb ball arithmetic (`ctx.dps = 120` in T1, `80` in T2, `100` in T3–T4, `150` in T5 to certify $\ge 80$-dps results where applicable); independent cross-checks compile cleanly under `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`.
 
@@ -34,17 +34,23 @@ Define the energy-referenced ponderomotive scale $U_{\mathrm{rms}} = \frac{e^2 E
 
    $$\sup_{\substack{f \in L^2_0(\mathbb{T}),\,\|f\|_2 = 1 \\ 0 < \tau < 2\pi}} \frac{K}{U_{\mathrm{rms}}} = \frac{4\pi^2}{9} = 4.3864908449286038\ldots = 1.38238325\times \frac{K_{\mathrm{mono}}}{U_{\mathrm{rms}}}.$$
 
-   Equality holds uniquely (up to shift and sign flip) for the piecewise-linear ramp-plus-DC waveform $f^*(\theta) = \frac{1}{2}\big(1 + 6(\theta/\tau^* - 1/2)\big)$ on $[0, 4\pi/3]$ and $f^*(\theta) = -1$ on $(4\pi/3, 2\pi)$, which is continuous at $\theta = 0 \equiv 2\pi$ ($f^*(0^+) = f^*(2\pi^-) = -1$), has a single jump at recollision $\theta = 4\pi/3$, and carries peak crest factor $\|f^*\|_\infty = 2$ (vs $\sqrt{2}$ for monochromatic).
+   This $4\pi^2/9$ supremum holds strictly for the **zero-mean class** ($\langle f\rangle = 0$, i.e., periodic optical pulses with no DC or sub-fundamental offset component). Equality holds uniquely (up to shift and sign flip) for the piecewise-linear ramp-plus-DC waveform $f^*(\theta) = \frac{1}{2}\big(1 + 6(\theta/\tau^* - 1/2)\big)$ on $[0, 4\pi/3]$ and $f^*(\theta) = -1$ on $(4\pi/3, 2\pi)$, which is continuous at $\theta = 0 \equiv 2\pi$ ($f^*(0^+) = f^*(2\pi^-) = -1$), has a single jump at recollision $\theta = 4\pi/3$, and carries peak crest factor $\|f^*\|_\infty = 2$ (vs $\sqrt{2}$ for monochromatic).
 
-3. **Multi-cycle folded $L^2$ hierarchy.** For $\tau = 2\pi(n + s)$ with integer $n \ge 0$ and $s \in (0,1)$, SymPy derives the exact closed form
+3. **Unconstrained-mean (DC-offset allowed) fixed-energy $L^2$ bound and relation to Chipperfield et al. (2009).** The open PubMed abstract of Chipperfield et al., *Phys. Rev. Lett.* **102**, 063003 (2009) (`PMID 19257585`; full text not accessed) already reports an ideal waveform of the form *"a linear ramp with a dc offset"* yielding *"over 3 times"* the recollision energy of a pure sinusoidal wave (with a longer-wavelength field providing the effective offset). Dropping the zero-mean constraint $\langle f\rangle = 0$ while keeping the **exact same $L^2$ norm** $\langle f^2\rangle = 1$ (no change of norm!) gives $\langle g_1^2\rangle = s$, $\langle g_1 g_2\rangle = \pi s^2$, $\langle g_2^2\rangle = \frac{4\pi^2}{3} s^3$, and the exact single-cycle bound
+
+   $$\frac{K(s)}{U_{\mathrm{rms}}} \le h_{\mathrm{DC}}(s) = 4\pi^2\!\left(s - \frac{\langle g_1 g_2\rangle^2}{\langle g_2^2\rangle}\right) = \pi^2 s \xrightarrow{s\to 1^-} \pi^2 = 9.8696044010893586\ldots = 3.11036232\times \frac{K_{\mathrm{mono}}}{U_{\mathrm{rms}}}.$$
+
+   In the $s \to 1^-$ limit this is achieved uniquely (up to shift and sign flip) by the linear ramp with DC offset $f^*_{\mathrm{DC}}(u) = 3u - 1$ ($u = \theta/(2\pi) \in [0,1]$), which satisfies $\langle f^*_{\mathrm{DC}}\rangle = +\frac{1}{2}$, $\langle (f^*_{\mathrm{DC}})^2\rangle = 1$, exact return $x(2\pi) = 0$, $K/U_{\mathrm{rms}} = \pi^2$, and the **exact same crest factor** $\|f^*_{\mathrm{DC}}\|_\infty = 2$ as the zero-mean optimizer (certified symbolically in SymPy and to `< 2e-15` in ISO C++17 Simpson quadrature). Thus, relaxing the zero-mean constraint $\langle f\rangle = 0$ to allow a DC offset (e.g., supplied over a short sub-period by a longer-wavelength component, as in the Chipperfield et al. abstract) accounts for the exact factor $\pi^2/(4\pi^2/9) = 9/4 = 2.25\times$ lifting `1.38238x` to `3.11036x` (`> 3x` mono), whereas strictly zero-mean $2\pi$-periodic fields are bounded by $4\pi^2/9$. We withdraw our Revision-0 wording describing Chipperfield et al. (2009) as a "different-norm bound" and make no claim about its paywalled internal normalization beyond the open abstract.
+
+4. **Multi-cycle folded $L^2$ hierarchy (zero-mean class).** For $\tau = 2\pi(n + s)$ with integer $n \ge 0$ and $s \in (0,1)$, SymPy derives the exact closed form
 
    $$h_n(s) = \frac{4\pi^2 s(s-1)\big(3n^2 s^2 - 3n^2 s + n^2 + 2ns^3 + s^3\big)}{-n^2 + 4ns^3 - 6ns^2 + 3s^4 - 4s^3},$$
 
    which reduces to $h_0(s)$ at $n=0$ and approaches the zero-drift limit $\lim_{n\to\infty} h_n(s) = 4\pi^2 s(1-s)\big(1 - 3s(1-s)\big)$ with maximum $\frac{\pi^2}{3} = 3.2898681337\ldots$ at $s(1-s) = 1/6$. Scanning $n = 0, \dots, 6$ confirms strictly decreasing maxima: `4.38649` ($n=0$), `3.68015` ($n=1$), `3.53052` ($n=2$), `3.46406` ($n=3$), `3.42641` ($n=4$), `3.40216` ($n=5$), `3.38523` ($n=6$).
 
-4. **Contrast with fixed peak field ($L^\infty$ norm).** For $\|f\|_\infty \le 1$, zero mean, and single return $\tau \in (0,2\pi)$, the bang-bang waveform $f = -1$ on $[0, a]$, $+1$ on $[a, \tau]$, $-1$ on $[\tau, 2\pi]$ satisfies $a = (\sqrt{2}-1)\pi$ and $\tau = \sqrt{2}\pi$, giving $K/U_{\mathrm{rms}}^{\mathrm{own}} = \pi^2(2-\sqrt{2})^2 = 3.38671281 < 4\pi^2/9$, and $K/U_p^{\mathrm{(mono,\ same\ peak)}} = 2\pi^2(2-\sqrt{2})^2 = 6.77342562 = 2.13461522\times K_{\mathrm{mono}}/U_p$. This cleanly separates fixed-energy ($L^2$) bounds from fixed-peak ($L^\infty$) or unconstrained-crest bounds often conflated when citing Chipperfield et al. (2009).
+5. **Mathematical contrast with fixed peak field ($L^\infty$ norm).** Purely as a separate norm comparison (not attributed to Chipperfield et al. 2009), for zero-mean $\|f\|_\infty \le 1$ and single return $\tau \in (0,2\pi)$, the bang-bang waveform $f = -1$ on $[0, a]$, $+1$ on $[a, \tau]$, $-1$ on $[\tau, 2\pi]$ satisfies $a = (\sqrt{2}-1)\pi$ and $\tau = \sqrt{2}\pi$, giving $K/U_{\mathrm{rms}}^{\mathrm{own}} = \pi^2(2-\sqrt{2})^2 = 3.38671281 < 4\pi^2/9$, and $K/U_p^{\mathrm{(mono,\ same\ peak)}} = 2\pi^2(2-\sqrt{2})^2 = 6.77342562 = 2.13461522\times K_{\mathrm{mono}}/U_p$.
 
-5. **Band-limited multicolor Gram-projected optima ($f = \sum_{m \in S} \sqrt{2} a_m \cos(m\theta + \phi_m)$, $\sum a_m^2 = 1$).**
+6. **Band-limited multicolor Gram-projected optima ($f = \sum_{m \in S} \sqrt{2} a_m \cos(m\theta + \phi_m)$, $\sum a_m^2 = 1$).**
 
 | Harmonic subset $S$ | Optimal $K/U_{\mathrm{rms}}$ | Gain $\kappa_S$ vs mono | $\lambda_S/\lambda_1 = \kappa_S^{-1/2}$ | Crest $\|f\|_\infty$ | $\tau/T$ | $U_p/U_{\mathrm{rms}}$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -76,23 +82,46 @@ Every band-limited optimum satisfies return error `0e-89` and energy-normalizati
 
 Using exact NIST ASD ionization energy $I_p(\mathrm{He\ I}) = 24.587389011\,\mathrm{eV}$, SymPy verifies that the $l=0, m=0, Z_c=1$ ADK rate reduces identically to the Landau–Lifshitz hydrogen formula $w_{\mathrm{H}}(F) = \frac{4}{F}\exp\!\left(-\frac{2}{3F}\right)$. For neutral He ($1s^2$), two equivalent electrons multiply the single-orbital prefactor by $2$.
 
-Imposing the **macroscopic phase-matching ionization ceiling** $\eta_{\mathrm{cycle}} = 0.5\,\eta_{\mathrm{crit}}(\lambda, 1\,\mathrm{keV})$ (from Theorem 3) reveals a fundamental **crest-factor inversion**: waveforms with high crest factor that maximize $K/U_{\mathrm{rms}}$ under $L^2$ norm *trigger premature tunneling ionization*, forcing $I_{\mathrm{avg}}$ sharply down and **lowering** the phase-matched cutoff relative to a pure sine wave.
+Imposing the **macroscopic phase-matching ionization ceiling** $\eta_{\mathrm{cycle}} = 0.5\,\eta_{\mathrm{crit}}(\lambda, 1\,\mathrm{keV})$ (from Theorem 3) reveals a fundamental **crest-factor trade-off**: waveforms with high crest factor chosen purely to maximize $K/U_{\mathrm{rms}}$ under $L^2$ norm *trigger premature tunneling ionization*, forcing $I_{\mathrm{avg}}$ sharply down and **lowering** the phase-matched cutoff relative to a pure sine wave.
+
+### A. Initial 8-Waveform Diagnostic Set (Cutoff-Optimal vs Hand-Picked Gating)
 
 | Waveform ($\lambda = 3.9\,\mu\mathrm{m}$, $\eta = 0.5\,\eta_{\mathrm{crit}} = 9.469\times 10^{-5}$) | Crest $\|f\|_\infty$ | $I_{\mathrm{avg}}/I_0$ | Phase-matched cutoff (eV) | $\eta_{\mathrm{fix}}/\eta_0$ | Short paths $n_S$ | Proxy $\mathcal{P}/\mathcal{P}_0$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `mono_1w` | `1.4142` | `1.00000` | `1363.45` | `1.0000` | `2` | `1.0000` |
 | `t1_opt_1w_2w` (cutoff-opt $\{1,2\}$) | `1.6615` | `0.79897` | `1235.91` | `6.0934` | `1` | `2.4310e-6` |
 | `t1_opt_1w_2w_timerev` ($q_m \to -q_m$) | `1.6615` | `0.79897` | `1204.46` | `6.0934` | `1` | `0.02855` |
-| `t1_opt_1w_3w` (cutoff-opt $\{1,3\}$) | `1.5030` | `0.93416` | `1370.01` | `1.7753` | `2` | **`17.2559`** |
+| `t1_opt_1w_3w` (cutoff-opt $\{1,3\}$) | `1.5030` | `0.93416` | `1370.01` | `1.7753` | `2` | `17.2559` |
 | `t1_opt_1w_2w_3w` (cutoff-opt $\{1,2,3\}$) | `1.8532` | `0.67261` | `1105.87` | `19.0744` | `1` | `3.4562e-6` |
 | `gating_1w_2w_inphase` | `1.8020` | `0.69047` | `993.64` | `16.5845` | `0` | `0` |
-| `gating_1w_3w_antiphase` ($\cos\theta - 0.35\cos 3\theta$) | **`1.2742`** | **`1.21124`** | **`1687.61`** | **`0.1675`** | `2` | **`10.2631`** |
+| `gating_1w_3w_antiphase` ($\cos\theta - 0.35\cos 3\theta$) | `1.2742` | `1.21124` | `1687.61` | `0.1675` | `2` | `10.2631` |
 | `gating_1w_2w_3w_saw` | `2.0441` | `0.55195` | `830.88` | `67.3288` | `0` | `0` |
 
-Three quantitative discoveries emerge:
-1. **Why forward cutoff-optimal $\{1,2\}$ fails at fixed $\eta_{\mathrm{crit}}$:** Its high crest factor (`1.6615`) cuts $I_{\mathrm{avg}}$ by `20.1%`, while placing the field spike near *return* drops the birth field to `0.0493 a.u.` (`selectivity = 1.73e-6`, `P/P0 = 2.43e-6`). Time-reversing the field (`t1_opt_1w_2w_timerev`, $q_m \to -q_m$) increases `P/P0` by `11,745x` to `0.02855`, confirming the birth-vs-return spike asymmetry, yet it remains `35x` below mono because of crest-factor clamping and single-half-cycle emission.
-2. **Half-cycle odd-symmetric $\omega + 3\omega$ (`t1_opt_1w_3w`) wins on flux at `3.9 um`:** Preserving $f(\theta + \pi) = -f(\theta)$ emits both half-cycles coherently ($n_S = 2$), boosts the birth field from `0.0777` to `0.0939 a.u.` (`selectivity = 7.543` vs `0.225`, `33.5x`), keeps cutoff above mono (`1370.01 eV` vs `1363.45 eV`), and increases the `1 keV` return-flux proxy by **`17.26x`**.
-3. **Flat-top anti-phase $\omega - 3\omega$ (`gating_1w_3w_antiphase`) breaks the `1 keV` barrier at `3.0 um`:** Lowering the crest factor below $\sqrt{2}$ (`1.2742`) suppresses fixed-energy ADK runaway by `5.97x` ($\eta_{\mathrm{fix}}/\eta_0 = 0.1675$ at `3.9 um`), allowing `+21.1%` higher average intensity at identical ionization. At `3.0 um`, `mono_1w` stops at `892.76 eV` (below `1 keV`), whereas flat-top $\omega - 3\omega$ reaches **`1101.96 eV`** ($n_S = 2$) — and at `3.9 um` reaches **`1687.61 eV`** (`+324 eV` above mono) with **`10.26x`** proxy enhancement. (At `2.0 um`, none of the eight waveforms reach `1 keV` at $0.5\,\eta_{\mathrm{crit}}$; `mono_1w` stops at `473.01 eV` and flat-top $\omega - 3\omega$ at `580.15 eV`.)
+*Scope correction (Revision 1):* The failure of `t1_opt_1w_2w` (`2.431e-6`, time-reversed `0.02855`) and `t1_opt_1w_2w_3w` (`3.456e-6`) applies **only** to those high-crest, large-$r_2$ cutoff-optimal waveforms — **not** to all $\omega + 2\omega$ fields.
+
+### B. Ionization-Constrained Amplitude & Phase Optimization (Revision 1, 80-dps Arb Certified)
+
+Parameterizing unit-energy waveforms (shift-invariant $\phi_1 = 0$) as $f(\theta) = \sqrt{2}\big(\sqrt{1 - \sum_{m>1} r_m}\cos\theta + \sum_{m>1}\sqrt{r_m}\cos(m\theta + \phi_m)\big)$ (energy fractions $r_m = a_m^2$), we run deterministic 2D/4D grid + multi-start coordinate-descent searches under the **exact same ceiling** $\eta_{\mathrm{cycle}} = 0.5\,\eta_{\mathrm{crit}}(\lambda, 1\,\mathrm{keV})$ and certify every reported waveform and reviewer test case in 80-dps Arb (exact bisection + golden-section cutoff; $n_{\mathrm{quad}} = 240$ vs $720$ relative error `0e-79` for both `mono_1w` and `rev_1w_2w_r0p06_neg_sin`; exact shift symmetry $\phi_2 \leftrightarrow \phi_2 + \pi$ verified to `0e-10`). We report both raw proxy maxima and non-caustic maxima enforcing `cutoff >= 1050 eV` and `|dK/dti| >= 0.5`:
+
+| Waveform at `3.9 um` ($\eta = 0.5\,\eta_{\mathrm{crit}}$) | $(r_2, \phi_2)$ or $(r_3, \phi_3)$ | Crest $\|f\|_\infty$ | $I_{\mathrm{avg}}/I_0$ | Refined cutoff (eV) | $n_S$ | $\min|dK/d\theta_i|$ | Peak sel. $w/w_{\mathrm{avg}}$ | Proxy $\mathcal{P}/\mathcal{P}_0$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `mono_1w_refined` | — | `1.4142` | `1.00000` | `1363.54` | `2` | `5.314` | `0.225` | `1.000` |
+| `rev_1w_2w_r0p06_neg_sin` ($-\sqrt{0.06}\sin 2\theta$) | `(0.0600, pi/2)` | `1.5119` | `0.89360` | `1355.29` | `2` | `0.977` | `4.869` | **`43.649`** |
+| `rev_1w_2w_r0p02_neg_sin` ($r_2 = 0.02$) | `(0.0200, pi/2)` | `1.4523` | `0.95741` | `1405.13` | `2` | `4.126` | `1.528` | `4.447` |
+| `rev_1w_2w_amp0p02_optphi` ($a_2 = 0.02$) | `(0.0004, 1.920)` | `1.4245` | `0.99859` | `1380.19` | `2` | `5.211` | `0.350` | `1.096` |
+| `opt_1w_2w` (max cutoff) | `(0.0129, 1.652)` | `1.4514` | `0.97072` | `1410.36` | `2` | `4.426` | `1.283` | `3.485` |
+| `opt_1w_2w` (max proxy, raw & non-caustic) | `(0.0518, 1.744)` | `1.5408` | `0.89731` | `1361.59` | `2` | `0.656` | `7.045` | **`81.162`** |
+| `opt_1w_3w` (max cutoff) | `(0.0478, 3.184)` | **`1.2250`** | **`1.28467`** | **`1815.86`** | `2` | `5.486` | `3.880` | `19.717` |
+| `opt_1w_3w` (max proxy, non-caustic) | `(0.0611, 3.403)` | `1.3000` | `1.22061` | `1747.54` | `2` | `6.654` | `6.978` | `27.064` |
+| `opt_1w_3w` (max proxy, raw) | `(0.2200, 4.451)` | `1.7229` | `0.72840` | `1023.31` | `2` | `4.490` | `10.156` | `32.934` |
+| `opt_1w_2w_3w` (max cutoff) | `r2=0.001, r3=0.049` | `1.2616` | `1.27189` | **`1827.53`** | `2` | `5.478` | `5.926` | `19.779` |
+| `opt_1w_2w_3w` (max proxy, raw & non-caustic) | `r2=0.0518, r3=0` | `1.5408` | `0.89731` | `1361.59` | `2` | `0.656` | `7.045` | **`81.162`** |
+
+Four revised findings replace our Revision-0 ranking:
+1. **Properly phased, moderate-$r_2$ $\omega + 2\omega$ strongly beats both `mono` and $\omega + 3\omega$ on the `3.9 um` `1 keV` return-flux proxy:** Confirming the reviewer's test cases, $f = \sqrt{2}(\sqrt{0.94}\cos\theta - \sqrt{0.06}\sin 2\theta)$ gives cutoff `1355.29 eV` and **`43.65x`** mono (`2.53x` above `t1_opt_1w_3w`'s `17.26x`; time-shifted `+sin 2t` is identical by half-cycle symmetry), and $r_2 = 0.02$ reaches **`1405.13 eV`** (`+41.6 eV` above mono; amplitude $a_2 = 0.02$ reaches `1380.19 eV`). Optimizing $(r_2, \phi_2)$ yields cutoff up to **`1410.36 eV`** ($r_2 = 0.0129, \phi_2 = 1.652\,\mathrm{rad}$) and non-caustic proxy **`81.16x`** ($r_2 = 0.0518, \phi_2 = 1.744\,\mathrm{rad}$, cutoff `1361.59 eV`), **3.0x above** our best non-caustic `1w+3w` (`27.06x`) and `2.5x` above raw `1w+3w` (`32.93x`).
+2. **Physical mechanism & sensitivity cliff:** In `opt_1w_2w` (`r2 = 0.0518`), one half-cycle emits with $E_b = 0.0600\,\mathrm{a.u.}$ (`sel = 5.44e-4`, negligible), while the other emits with $E_b = 0.0935\,\mathrm{a.u.}$ (`sel = 7.045`, `31.3x` mono) **and** `8.1x` smaller trajectory dispersion `|dK/dti| = 0.656` (vs `5.314` mono and `6.654` for `opt_1w_3w`). However, the enhancement sits just before a **razor-sharp cliff**: along $\phi_2 = \pi/2$, increasing $r_2$ past `~0.063` pushes that high-birth-field half-cycle below `1 keV`, dropping `P/P0` from `43.65x` (`r2=0.06`) to `0.001x` (`r2=0.08`) — which explains why Revision-0's `t1_opt_1w_2w` ($r_2 = 0.1239$) collapsed!
+3. **Flat-top anti-phase $\omega + 3\omega$ dominates phase-matched cutoff and breaks `1 keV` at `3.0 um`:** Odd symmetry lowers crest factor below $\sqrt{2}$ (`1.2250`), raising $I_{\mathrm{avg}}/I_0$ to `1.285` and reaching **`1815.86 eV`** at `3.9 um` (`1827.53 eV` with a `0.1%` $2\omega$ addition), with both half-cycles emitting far from any caustic (`|dK/dti| = 5.49–6.65`). At **`3.0 um`** (mono `892.76 eV`), even optimized `1w+2w` stops at **`923.46 eV`** (`< 1 keV`), whereas optimized `1w+3w` reaches **`1182.91 eV`** (`1w+2w+3w`: `1191.21 eV`). At `2.0 um`, optimized `1w+2w` (`489.15 eV`) and `1w+3w` (`620.05 eV`) remain below `1 keV`.
+4. **Honest scope caveat:** Reported optimization winners are Arb-certified lower bounds from finite 2D/4D grid + multi-start coordinate-descent searches (not rigorous global optimality certificates over continuous $(r_2, \phi_2, r_3, \phi_3)$), and `1w+2w` proxy gains require maintaining the sub-cycle phase $\phi_2$ across the gas medium (constrained by Theorem 5) and reflect the semiclassical $|dK/d\theta_i|^{-1}$ factor rather than a full 3D-TDSE dipole.
 
 ---
 
@@ -190,16 +219,39 @@ If instead the $m\omega$ harmonic propagates in a higher-order hybrid mode $\mat
 
 $$f_{\mathrm{lock}}(m, n) = \frac{u_{1n}^2 - m^2 u_{11}^2}{u_{1n}^2 - u_{11}^2}.$$
 
-| $m$ | Mode | $f_{\mathrm{lock}}$ analytic | $f_{\mathrm{lock}}$ exact (`3.9 um`) | Loss ratio vs $\mathrm{EH}_{11}(\omega)$ | $p_{\mathrm{wg}}$ (`3.9 um`, $75\,\mu\mathrm{m}$, bar) | $L_{\mathrm{abs}}$ (mm) | Core radius $u_{11}/u_{1n}$ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `2` | $\mathrm{EH}_{12}$ | `0.297250` | `0.296853` | `1.317x` | `9.029` | `113.44` | `0.4356` |
-| `2` | $\mathrm{EH}_{13}$ | `0.748935` | `0.748815` | `3.237x` | `25.275` | `40.53` | `0.2778` |
-| `3` | $\mathrm{EH}_{13}$ | `0.330493` | `0.329600` | `1.439x` | `9.470` | `108.16` | `0.2778` |
-| `3` | $\mathrm{EH}_{14}$ | `0.652810` | `0.652369` | `2.671x` | `18.263` | `56.09` | `0.2039` |
+| $m$ | Mode | $f_{\mathrm{lock}}$ analytic | $f_{\mathrm{lock}}$ exact (`3.9 um`) | Loss ratio (const. $\nu$ / exact $\nu$) | $L_{\mathrm{loss}}^{\mathrm{EH1n}}$ (`a=75`, mm) | $p_{\mathrm{wg}}$ (`75 um`, bar) | $L_{\mathrm{abs}}$ (mm) | $a_{\min}(L_{\mathrm{loss}}=L_{\mathrm{abs}})$ ($\mu\mathrm{m}$) | Core frac. $u_{11}/u_{1n}$ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `2` | $\mathrm{EH}_{12}$ | `0.297250` | `0.296853` | `1.317x / 1.289x` | `48.43` | `9.029` | `113.44` | `175.67` | `0.4357` |
+| `2` | $\mathrm{EH}_{13}$ | `0.748935` | `0.748815` | `3.237x / 3.168x` | `19.71` | `25.275` | `40.53` | `154.23` | `0.2779` |
+| `3` | $\mathrm{EH}_{13}$ | `0.330493` | `0.329600` | `1.439x / 1.404x` | `44.49` | `9.470` | `108.16` | `182.35` | `0.2779` |
+| `3` | $\mathrm{EH}_{14}$ | `0.652810` | `0.652369` | `2.671x / 2.606x` | `23.96` | `18.263` | `56.09` | `175.56` | `0.2039` |
 
-Remarkably, $f_{\mathrm{lock}}(2,2)$ and $f_{\mathrm{lock}}(3,3)$ lie within `3.3%` of $\eta_{\mathrm{crit}}$. At the midpoint **`f_mid = 0.313227`** ($p_{\mathrm{wg}} = 9.244\,\mathrm{bar}$, $L_{\mathrm{abs}} = 110.80\,\mathrm{mm}$), the simultaneous **3-color** phase-locked lengths jump to **`L_deph(1,2) = 193.50 mm` (`1.746 L_abs`)** and **`L_deph(1,3) = 103.70 mm` (`0.936 L_abs`)** — a **`40.945x`** improvement over collinear $\mathrm{EH}_{11}$ $m=3$ (`0.0229 L_abs`), with modest attenuation ratios (`1.317x` and `1.439x`).
+Remarkably, $f_{\mathrm{lock}}(2,2)$ and $f_{\mathrm{lock}}(3,3)$ lie within `3.3%` of $\eta_{\mathrm{crit}}$. At their midpoint **`f_mid = 0.313227`** ($p_{\mathrm{wg}} = 9.244\,\mathrm{bar}$, $L_{\mathrm{abs}} = 110.80\,\mathrm{mm}$ at $a = 75\,\mu\mathrm{m}$), the **lossless** 3-color phase-locked dephasing lengths are `L_deph(1,2) = 193.50 mm` (`1.746 L_abs`) and `L_deph(1,3) = 103.70 mm` (`0.936 L_abs`), a `40.945x` dephasing-length ratio over collinear $\mathrm{EH}_{11}$ $m=3$ (`0.0229 L_abs`).
 
-**Caveat:** On-axis modal locking introduces radial Bessel amplitude variation $J_0(u_{1n} r/a)$ (with first node at $r/a = u_{11}/u_{1n}$); full 3D Maxwell–TDSE propagation is required to quantify radial yield integration.
+**Capillary attenuation at $a = 75\,\mu\mathrm{m}$ and radius scaling.** As noted in Theorem 3, at `3.9 um` and $a = 75\,\mu\mathrm{m}$ the fused-silica Marcatili–Schmeltzer power $1/e$ attenuation lengths (using exact Sellmeier $\nu(\lambda/m)$: `1.3924` at `3.9 um`, `1.4388` at `1.95 um`, `1.4469` at `1.30 um`) are:
+- $L_{\mathrm{loss}}^{\mathrm{EH11}}(\omega) = \mathbf{62.44\,\mathrm{mm}}$ (`0.5635 L_abs`),
+- $L_{\mathrm{loss}}^{\mathrm{EH12}}(2\omega) = \mathbf{48.43\,\mathrm{mm}}$ (`0.4371 L_abs`),
+- $L_{\mathrm{loss}}^{\mathrm{EH13}}(3\omega) = \mathbf{44.49\,\mathrm{mm}}$ (`0.4015 L_abs`).
+
+All three are **shorter** than $L_{\mathrm{abs}} = 110.80\,\mathrm{mm}$ and the lossless locked lengths (`193.50 mm`, `103.70 mm`), so capillary attenuation — not dephasing — limits the usable interaction length at $a = 75\,\mu\mathrm{m}$:
+- Truncated at $L_{\min} = \min(L_{\mathrm{deph}}, L_{\mathrm{loss}}) = 44.49\,\mathrm{mm}$ (`0.4015 L_abs`), the usable-length gain over collinear $\mathrm{EH}_{11}$ $m=3$ (`0.0229 L_abs`) is **`17.57x`** (not `40.95x`), and the harmonic-mean effective length $L_{\mathrm{eff}} = (L_{\mathrm{deph}}^{-1} + L_{\mathrm{loss}}^{-1})^{-1}$ gives `38.74 mm` (`0.350 L_abs`, $2\omega$) and `31.13 mm` (`0.281 L_abs`, $3\omega$), a **`12.40x`** gain.
+- Using the exact attenuated build-up integral $Y_{\mathrm{att}}(L)/4 = \frac{1}{4L_{\mathrm{abs}}^2}\left|\int_0^L e^{-(L-z)/(2L_{\mathrm{abs}}) - p_{\mathrm{nl}} z/(2L_{\mathrm{loss}})}\,dz\right|^2$ at $L = L_{\mathrm{loss}}^{\mathrm{EH13}} = 44.49\,\mathrm{mm}$ yields `Y/4 = 0.02015` for $p_{\mathrm{nl}} = 1$ (**`156.0x`** vs collinear `0.0001291`) and `0.00580` for $p_{\mathrm{nl}} = 4$ (**`44.94x`**). Because keV cutoff harmonics drop even faster than $I^2$ once driver intensity falls, restricting driver loss to $\le 10\%$ ($L_{10\%} = -\ln(0.9)\,L_{\mathrm{loss}}^{\mathrm{EH13}} = 4.69\,\mathrm{mm} = 0.0423\,L_{\mathrm{abs}}$) leaves only a **`1.85x`** length gain (`2.76x` in $Y_{\mathrm{att}, p_{\mathrm{nl}}=4}$) at $a = 75\,\mu\mathrm{m}$.
+
+Because $p_{\mathrm{wg}} \propto a^{-2}$, $L_{\mathrm{abs}} \propto a^2$, and $L_{\mathrm{deph}} \propto a^2$, while $L_{\mathrm{loss}} \propto a^3$, the loss-to-absorption ratio scales **linearly** with capillary radius ($L_{\mathrm{loss}}/L_{\mathrm{abs}} \propto a$) at a pulse-energy cost $E_{\mathrm{req}} \propto a^2$ (evaluated at `30 fs` FWHM and `w0 = 0.6435 a` for the mono `1 keV` intensity baseline from Theorem 3):
+
+| Regime (`3.9 um`, $f_{\mathrm{mid}} = 0.3132$) | Radius $a$ ($\mu\mathrm{m}$) | $p_{\mathrm{wg}}$ (bar) | $L_{\mathrm{abs}}$ (mm) | $L_{\mathrm{deph}}^{(1,2)}$ / $L_{\mathrm{deph}}^{(1,3)}$ (mm) | $L_{\mathrm{loss}}^{\mathrm{EH11}}$ / $L_{\mathrm{loss}}^{\mathrm{EH13}}$ (mm) | $L_{\min}/L_{\mathrm{abs}}$ | $Y_{\mathrm{att}, p=4}(L_{\min})/4$ | $E_{\mathrm{req}}$ (`30 fs`, mJ) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Reference | `75.00` | `9.244` | `110.80` | `193.50 / 103.70` | `62.44 / 44.49` | `0.4015` | `0.00580` | `0.253` |
+| $L_{\mathrm{loss}}^{\mathrm{EH11}} = L_{\mathrm{abs}}$ | `133.10` | `2.935` | `348.95` | `609.41 / 326.58` | `348.95 / 248.62` | `0.7125` | `0.01499` | `0.796` |
+| $L_{\mathrm{loss}}^{\mathrm{EH13}} = L_{\mathrm{deph}}^{(1,3)}$ | `174.83` | `1.701` | `602.07` | `1051.5 / 563.47` | `790.84 / 563.47` | **`0.9359`** | `0.02249` | `1.374` |
+| $L_{\mathrm{loss}}^{\mathrm{EH13}} = L_{\mathrm{abs}}$ | `186.81` | `1.490` | `687.40` | `1200.5 / 643.33` | `964.79 / 687.40` | **`0.9359`** | `0.02480` | `1.569` |
+| $L_{\mathrm{loss}}^{\mathrm{EH12}} = L_{\mathrm{deph}}^{(1,2)}$ | `299.64` | `0.579` | `1768.6` | `3088.7 / 1655.2` | `3981.7 / 2836.9` | **`0.9359`** | `0.04446` | `4.037` |
+| $a_{\max}$ (`5 mJ, 30 fs`) | `333.48` | `0.468` | `2190.7` | `3825.8 / 2050.2` | `5488.8 / 3910.7` | **`0.9359`** | `0.04943` | `5.000` |
+| $L_{\mathrm{loss}}^{\mathrm{EH13}} = 3 L_{\mathrm{abs}}$ | `560.42` | `0.166` | `6186.6` | `10804 / 5789.9` | `26049 / 18560` | **`0.9359`** | `0.07363` | `14.12` |
+
+Thus, the full `0.9359 L_abs` locked length becomes shorter than $L_{\mathrm{loss}}^{\mathrm{EH13}}$ at $a \ge 174.83\,\mu\mathrm{m}$ (`p_wg = 1.70 bar`, `E_req = 1.37 mJ` at `30 fs`, well within `a_max = 333.5 um` at `5 mJ`), and $L_{\mathrm{loss}}^{\mathrm{EH13}} = L_{\mathrm{abs}}$ at $a = 186.81\,\mu\mathrm{m}$ (`p_wg = 1.49 bar`, `L_abs = 68.7 cm`, `E_req = 1.57 mJ`), at the practical trade-off of sub-meter to multi-meter waveguide lengths and lower pressure (motivating low-loss anti-resonant hollow-core fibers, `arXiv:2504.01112`).
+
+**Caveat:** On-axis modal locking also introduces radial Bessel amplitude variation $J_0(u_{1n} r/a)$ (with first node at $r/a = u_{11}/u_{1n}$); full 3D Maxwell–TDSE propagation is required to quantify radial yield integration.
 
 ---
 
@@ -214,4 +266,4 @@ Remarkably, $f_{\mathrm{lock}}(2,2)$ and $f_{\mathrm{lock}}(3,3)$ lie within `3.
 7. `arXiv:1904.10233` — Chang, *Enhancing keV high harmonic signals generated by long-wave infrared lasers* (2019).
 8. `arXiv:2504.01112` — Morrill et al., *Soft X-ray HHG in an anti-resonant hollow core fiber driven by a 3 µm ultrafast laser* (2025).
 9. `arXiv:2504.16928` — Troß et al., *Enhancing HHG in two-color laser fields* (2025).
-10. NIST X-ray Mass Attenuation (`z02.html`, `z10.html`, `z18.html`); NIST ASD (`He I`, `Ne I`, `Ar I`); Mansfield & Peck (1969), *JOSA* 59, 199; Börzsönyi et al. (2008), *Appl. Opt.* 47, 4856; Peck & Fisher (1964), *JOSA* 54, 1362; Malitson (1965), *JOSA* 55, 1205 / Tan (1998); Jin et al. (2014), *Nat. Commun.* 5, 4003 (`PMID 24873949`); Shim & Chang (2025), *Opt. Express* 33, 31465 (`PMID 40733922`).
+10. NIST X-ray Mass Attenuation (`z02.html`, `z10.html`, `z18.html`); NIST ASD (`He I`, `Ne I`, `Ar I`); Mansfield & Peck (1969), *JOSA* 59, 199; Börzsönyi et al. (2008), *Appl. Opt.* 47, 4856; Peck & Fisher (1964), *JOSA* 54, 1362; Malitson (1965), *JOSA* 55, 1205 / Tan (1998); Jin et al. (2014), *Nat. Commun.* 5, 4003 (`PMID 24873949`); Shim & Chang (2025), *Opt. Express* 33, 31465 (`PMID 40733922`); Chipperfield et al. (2009), *Phys. Rev. Lett.* 102, 063003 (`DOI 10.1103/PhysRevLett.102.063003`, `PMID 19257585`, open PubMed abstract verified via NCBI E-utilities; full text not accessed).

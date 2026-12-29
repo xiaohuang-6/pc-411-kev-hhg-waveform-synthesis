@@ -1,9 +1,9 @@
 {
   "schema": "pc-audit/1",
   "problem": "PC-411",
-  "calculated_count": 13,
+  "calculated_count": 14,
   "flagged_count": 3,
-  "manual_count": 19,
+  "manual_count": 20,
   "calculated": [
     {
       "id": "popmintchev2009_etacrit_Ar_0.8um",
@@ -111,6 +111,15 @@
       "R_10_Ldeph_over_Labs": "0.00019411928",
       "note": "Ratio << 1 implies collinear phase-matched capillary cannot sustain relative phase across 1 L_abs at 4 keV.",
       "pass": true
+    },
+    {
+      "id": "chipperfield2009_dc_offset_L2_vs_zeromean",
+      "source": "Chipperfield et al., PRL 102, 063003 (2009), PMID 19257585 (open PubMed abstract) + Theorem 1",
+      "zero_mean_L2_gain_over_mono": "1.3823833",
+      "dc_offset_L2_gain_over_mono": "3.1103623",
+      "ratio_dc_over_zeromean": "2.2500000",
+      "note": "Exact same L^2 norm <f^2>=1: dropping <f>=0 lifts single-cycle bound by 9/4 = 2.25x from 4*pi^2/9 (1.3824x mono) to pi^2 (3.1104x mono, linear ramp + DC offset f*_DC(u) = 3u - 1, matching abstract's 'over 3 times').",
+      "pass": true
     }
   ],
   "flagged": [
@@ -129,10 +138,11 @@
       "is_significant": true
     },
     {
-      "id": "flag_roadmap_chipperfield_norm_distinction",
-      "source": "arXiv:2604.15085 Sec. 4 (pp. 25-26) citing Chipperfield 2009",
-      "issue": "Theorem 1 distinguishes fixed pulse energy (L^2 norm: global single-cycle supremum 4*pi^2/9 = 4.3865 = 1.3824x mono, NOT >3x) from fixed peak field (L^inf norm: bang-bang 2.1345x same-peak mono; larger ratios in literature arise when normalizing to peak amplitude or non-zero-mean/unconstrained-crest waveforms).",
-      "computed_L2_gain": "1.3823833",
+      "id": "flag_chipperfield_zero_mean_vs_dc_offset",
+      "source": "Chipperfield et al., PRL 102, 063003 (2009), PMID 19257585 (open abstract) & arXiv:2604.15085 Sec. 4",
+      "issue": "Corrects Revision-0 wording: we did not read the paywalled full text of Chipperfield et al. (2009) and withdraw describing it as using a different field norm. Its open PubMed abstract explicitly describes a linear ramp with a DC offset giving over 3x the sinusoidal recollision energy (using a longer-wavelength field to provide the offset). Theorem 1 proves that under the exact same L^2 norm <f^2>=1, relaxing zero-mean (<f>=0) to allow a DC offset (<f>=1/2) raises the single-cycle supremum by 9/4 = 2.25x from 4*pi^2/9 = 4.3865 (1.3824x mono) to pi^2 = 9.8696 (3.1104x mono). The L^infty bang-bang bound (2.1346x same-peak mono) is included solely as a mathematical norm comparison.",
+      "computed_L2_zeromean_gain": "1.3823833",
+      "computed_L2_dc_gain": "3.1103623",
       "computed_Linf_gain": "2.1346152",
       "is_significant": true
     }
@@ -251,6 +261,12 @@
       "source": "https://pubmed.ncbi.nlm.nih.gov/40733922/",
       "kind": "manual_source_check",
       "detail": "Shim & Chang, Opt. Express 33, 31465-31481 (2025), DOI 10.1364/OE.567232, PubMed record verified via NCBI E-utilities (4 um + 400 nm He gas cell for 1.05-1.25 keV)."
+    },
+    {
+      "id": "M20",
+      "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19257585&retmode=xml",
+      "kind": "manual_source_check",
+      "detail": "Chipperfield et al., PRL 102, 063003 (2009), DOI 10.1103/PhysRevLett.102.063003, PMID 19257585; open PubMed abstract verified via NCBI E-utilities (linear ramp with DC offset, >3x sine recollision energy, longer-wavelength field for offset, 2.5x HHG cutoff at maintained yield). Full text not accessed."
     }
   ],
   "all_calculated_pass": true

@@ -63,6 +63,49 @@ def he_dn_stp(lam_um: arb) -> arb:
     return arb("0.01470091") / (arb("423.98") - arb(1) / (lam_um * lam_um))
 
 
+def fused_silica_n(lam_um: arb) -> arb:
+    """Malitson (1965) / Tan (1998) fused silica Sellmeier (valid 0.21-6.7 um)."""
+    l2 = lam_um * lam_um
+    n2m1 = (
+        arb("0.6961663") * l2 / (l2 - arb("0.0684043") ** 2)
+        + arb("0.4079426") * l2 / (l2 - arb("0.1162414") ** 2)
+        + arb("0.8974794") * l2 / (l2 - arb("9.896161") ** 2)
+    )
+    return (arb(1) + n2m1).sqrt()
+
+
+def marcatili_L_loss_m(a_m: arb, lam_um: arb, u_1n: arb) -> arb:
+    """Power 1/e attenuation length L_loss = 1/(2*alpha_E) for EH_{1n} in fused-silica capillary."""
+    lam_m = lam_um * arb("1e-6")
+    nu = fused_silica_n(lam_um)
+    nu2 = nu * nu
+    m_factor = (nu2 + arb(1)) / (nu2 - arb(1)).sqrt()
+    return (arb(4) * arb.pi() * arb.pi() * a_m**3) / (u_1n * u_1n * lam_m * lam_m * m_factor)
+
+
+def constant_1999_Y_over_4(ell: arb, kappa: arb) -> arb:
+    """Exact Constant (1999) normalized build-up Y(ell, kappa)/4 in [0, 1]."""
+    return (
+        arb("0.5")
+        * (-ell / arb(2)).exp()
+        * ((ell / arb(2)).cosh() - (kappa * ell).cos())
+        / (kappa * kappa + arb("0.25"))
+    )
+
+
+def attenuated_Y_over_4(L_m: arb, L_abs_m: arb, dk_inv_m: arb, L_loss_m: arb, p_nl: arb) -> arb:
+    """Exact |int_0^L exp(-(L-z)/(2 L_abs) - p_nl*z/(2 L_loss) + i*dk*z) dz|^2 / (4 L_abs^2)."""
+    # Integral = exp(-L/(2 L_abs)) * [exp(gamma*L) - 1] / gamma, gamma = 1/(2 L_abs) - p_nl/(2 L_loss) + i*dk
+    a_r = arb(1) / (arb(2) * L_abs_m) - p_nl / (arb(2) * L_loss_m)
+    a_i = dk_inv_m
+    exp_r = (a_r * L_m).exp()
+    s, c = (a_i * L_m).sin_cos()
+    # |exp(gamma*L) - 1|^2 = exp_r^2 - 2*exp_r*cos(a_i*L) + 1
+    num = exp_r * exp_r - arb(2) * exp_r * c + arb(1)
+    den = a_r * a_r + a_i * a_i
+    return (-L_m / L_abs_m).exp() * (num / den) / (arb(4) * L_abs_m * L_abs_m)
+
+
 def he_group_index_stp(lam_um: arb) -> arb:
     """Exact group index n_g(lambda) = n - lambda * dn/dlambda for Mansfield & Peck (1969) He."""
     # n - 1 = A / (B - lam^-2), d(n-1)/dlam = -A * (2 lam^-3) / (B - lam^-2)^2
@@ -269,6 +312,12 @@ def main() -> None:
             arb(4) * arb.pi() * arb.pi() * dalpha * (arb(1) - f_exact) * a_m * a_m
         )
         L_abs_ex = K_B * T_ROOM / (pwg_ex * SIGMA_HE_1KEV)
+        L_loss_1w_a75 = marcatili_L_loss_m(a_m, lam_um, u11)
+        L_loss_mw_a75 = marcatili_L_loss_m(a_m, lam_um / arb(m), um)
+        loss_ratio_exact_nu = L_loss_1w_a75 / L_loss_mw_a75
+        # Since L_loss ~ a^3 and L_abs ~ a^2, L_loss/L_abs scales linearly with a!
+        a_min_eq_Labs_um = arb(75) * (L_abs_ex / L_loss_mw_a75)
+        a_min_eq_3Labs_um = arb(3) * a_min_eq_Labs_um
         # Note residual phase slip at f_exact is 0 (to <1e-20)!
         modal_locks.append(
             {
@@ -279,6 +328,13 @@ def main() -> None:
                 "f_lock_exact_3p9um": arb_str(f_exact, 18),
                 "neutral_shift_pct": arb_str((f_exact / f_lock - arb(1)) * arb(100), 6),
                 "marcatili_loss_ratio_vs_EH11": arb_str(alpha_ratio, 10),
+                "marcatili_loss_ratio_exact_nu": arb_str(loss_ratio_exact_nu, 10),
+                "nu_silica_mw": arb_str(fused_silica_n(lam_um / arb(m)), 8),
+                "L_loss_EH11_1w_a75_mm": arb_str(L_loss_1w_a75 * arb(1000), 8),
+                "L_loss_EH1n_mw_a75_mm": arb_str(L_loss_mw_a75 * arb(1000), 8),
+                "L_loss_mw_over_Labs_a75": arb_str(L_loss_mw_a75 / L_abs_ex, 8),
+                "a_min_Lloss_eq_Labs_um": arb_str(a_min_eq_Labs_um, 8),
+                "a_min_Lloss_eq_3Labs_um": arb_str(a_min_eq_3Labs_um, 8),
                 "pwg_3p9um_a75_bar": arb_str(pwg_ex / arb("1e5"), 8),
                 "L_abs_3p9um_a75_mm": arb_str(L_abs_ex * arb(1000), 8),
                 "dk_residual_inv_m": arb_str(abs(dk_mix_of(f_exact)), 8),
@@ -304,7 +360,23 @@ def main() -> None:
     )
     rho_mid = pwg_mid / (K_B * T_ROOM)
     L_abs_mid = arb(1) / (rho_mid * SIGMA_HE_1KEV)
-    comp_3color = {"f_mid": arb_str(f_mid, 12), "pwg_bar": arb_str(pwg_mid / arb("1e5"), 8), "L_abs_mm": arb_str(L_abs_mid * arb(1000), 8)}
+    L_loss_1w_a75 = marcatili_L_loss_m(a_m, lam_um, u11)
+    L_loss_2w_a75 = marcatili_L_loss_m(a_m, lam_um / arb(2), u12)
+    L_loss_3w_a75 = marcatili_L_loss_m(a_m, lam_um / arb(3), u13)
+    comp_3color = {
+        "a_ref_um": "75",
+        "f_mid": arb_str(f_mid, 12),
+        "pwg_bar": arb_str(pwg_mid / arb("1e5"), 8),
+        "L_abs_mm": arb_str(L_abs_mid * arb(1000), 8),
+        "L_loss_EH11_1w_mm": arb_str(L_loss_1w_a75 * arb(1000), 8),
+        "L_loss_EH12_2w_mm": arb_str(L_loss_2w_a75 * arb(1000), 8),
+        "L_loss_EH13_3w_mm": arb_str(L_loss_3w_a75 * arb(1000), 8),
+        "L_loss_EH11_1w_over_Labs": arb_str(L_loss_1w_a75 / L_abs_mid, 8),
+        "L_loss_EH12_2w_over_Labs": arb_str(L_loss_2w_a75 / L_abs_mid, 8),
+        "L_loss_EH13_3w_over_Labs": arb_str(L_loss_3w_a75 / L_abs_mid, 8),
+    }
+    Ld_mid = {}
+    Ll_mid = {2: L_loss_2w_a75, 3: L_loss_3w_a75}
     for m, n in [(2, 2), (3, 3)]:
         um = u_roots[n]
         dn_m = he_dn_stp(lam_um / arb(m))
@@ -314,13 +386,117 @@ def main() -> None:
             + (arb(m) - arb(1) / arb(m)) * (rho_mid * f_mid * eta_c * E_CHARGE * E_CHARGE) / (arb(2) * EPS0 * M_E * C_LIGHT * w)
         )
         Ld_m = arb.pi() / abs(dk_m)
+        Ld_mid[m] = Ld_m
+        L_min_m = Ld_m if Ld_m < Ll_mid[m] else Ll_mid[m]
+        L_eff_m = arb(1) / (arb(1) / Ld_m + arb(1) / Ll_mid[m])
         comp_3color[f"m{m}_EH1{n}_Ldeph_mm"] = arb_str(Ld_m * arb(1000), 8)
         comp_3color[f"m{m}_EH1{n}_R_over_Labs"] = arb_str(Ld_m / L_abs_mid, 8)
+        comp_3color[f"m{m}_EH1{n}_Lmin_with_loss_mm"] = arb_str(L_min_m * arb(1000), 8)
+        comp_3color[f"m{m}_EH1{n}_Lmin_over_Labs"] = arb_str(L_min_m / L_abs_mid, 8)
+        comp_3color[f"m{m}_EH1{n}_Leff_with_loss_mm"] = arb_str(L_eff_m * arb(1000), 8)
+        comp_3color[f"m{m}_EH1{n}_Leff_over_Labs"] = arb_str(L_eff_m / L_abs_mid, 8)
 
-    # Compare baseline collinear EH11+EH11 R at 3.9 um m=3 vs 3-color modal compromise
-    base_R3 = arb([r["R_exact_Ldeph_over_Labs"] for r in nogo_rows if r["lambda_um"] == "3.9" and r["m"] == 3][0])
+    # Compare baseline collinear EH11+EH11 R at 3.9 um m=3 (both lossless and with EH11 attenuation)
+    base_row3 = [r for r in nogo_rows if r["lambda_um"] == "3.9" and r["m"] == 3][0]
+    base_R3 = arb(base_row3["R_exact_Ldeph_over_Labs"])
+    base_Ld3_m = arb(base_row3["L_deph_mm"]) / arb(1000)
+    base_Labs3_m = arb(base_row3["L_abs_mm"]) / arb(1000)
+    base_Lmin3_over_Labs = (base_Ld3_m if base_Ld3_m < L_loss_1w_a75 else L_loss_1w_a75) / base_Labs3_m
+    base_Leff3_over_Labs = (arb(1) / (arb(1) / base_Ld3_m + arb(1) / L_loss_1w_a75)) / base_Labs3_m
     gain_3color = arb(comp_3color["m3_EH13_R_over_Labs"]) / base_R3
+    gain_3color_Lmin = arb(comp_3color["m3_EH13_Lmin_over_Labs"]) / base_Lmin3_over_Labs
+    gain_3color_Leff = arb(comp_3color["m3_EH13_Leff_over_Labs"]) / base_Leff3_over_Labs
+    # Conservative 10% driver-power-drop length L_10pct = -ln(0.9)*L_loss for EH13(3w) (critical for keV cutoff!)
+    L10pct_3w_a75 = -arb("0.9").log() * L_loss_3w_a75
+    base_L10pct_over_Labs = (base_Ld3_m if base_Ld3_m < (-arb("0.9").log() * L_loss_1w_a75) else (-arb("0.9").log() * L_loss_1w_a75)) / base_Labs3_m
+    gain_3color_L10pct = (L10pct_3w_a75 / L_abs_mid) / base_L10pct_over_Labs
+    # Normalized Constant-1999 build-up Y/4 (at perfect phase matching kappa=0 for harmonic q) truncated at usable length
+    Y_base_Ldeph = constant_1999_Y_over_4(base_R3, arb(0))
+    Y_modal_Lloss3_noatt = constant_1999_Y_over_4(L_loss_3w_a75 / L_abs_mid, arb(0))
+    Y_modal_Lloss3_p1 = attenuated_Y_over_4(L_loss_3w_a75, L_abs_mid, arb(0), L_loss_3w_a75, arb(1))
+    Y_modal_Lloss3_p4 = attenuated_Y_over_4(L_loss_3w_a75, L_abs_mid, arb(0), L_loss_3w_a75, arb(4))
+    Y_modal_L10pct_noatt = constant_1999_Y_over_4(L10pct_3w_a75 / L_abs_mid, arb(0))
+    Y_modal_L10pct_p4 = attenuated_Y_over_4(L10pct_3w_a75, L_abs_mid, arb(0), L_loss_3w_a75, arb(4))
     comp_3color["dephasing_length_gain_vs_EH11_m3"] = arb_str(gain_3color, 8)
+    comp_3color["usable_Lmin_over_Labs_3color_a75"] = arb_str(L_loss_3w_a75 / L_abs_mid, 8)
+    comp_3color["usable_Lmin_gain_with_loss_a75"] = arb_str(gain_3color_Lmin, 8)
+    comp_3color["usable_Leff_gain_with_loss_a75"] = arb_str(gain_3color_Leff, 8)
+    comp_3color["L10pct_EH13_3w_a75_mm"] = arb_str(L10pct_3w_a75 * arb(1000), 8)
+    comp_3color["L10pct_over_Labs_a75"] = arb_str(L10pct_3w_a75 / L_abs_mid, 8)
+    comp_3color["usable_L10pct_gain_a75"] = arb_str(gain_3color_L10pct, 8)
+    comp_3color["Y_over_4_base_EH11_m3"] = arb_str(Y_base_Ldeph, 8)
+    comp_3color["Y_over_4_modal_at_Lloss3_noatt"] = arb_str(Y_modal_Lloss3_noatt, 8)
+    comp_3color["Y_over_4_modal_at_Lloss3_p1"] = arb_str(Y_modal_Lloss3_p1, 8)
+    comp_3color["Y_over_4_modal_at_Lloss3_p4"] = arb_str(Y_modal_Lloss3_p4, 8)
+    comp_3color["Y_over_4_modal_at_L10pct_noatt"] = arb_str(Y_modal_L10pct_noatt, 8)
+    comp_3color["Y_over_4_modal_at_L10pct_p4"] = arb_str(Y_modal_L10pct_p4, 8)
+    comp_3color["Y_gain_at_Lloss3_p1_vs_base"] = arb_str(Y_modal_Lloss3_p1 / Y_base_Ldeph, 8)
+    comp_3color["Y_gain_at_Lloss3_p4_vs_base"] = arb_str(Y_modal_Lloss3_p4 / Y_base_Ldeph, 8)
+    comp_3color["Y_gain_at_L10pct_p4_vs_base"] = arb_str(Y_modal_L10pct_p4 / Y_base_Ldeph, 8)
+
+    # Capillary radius trade-off at 3.9 um, f_mid (where L_abs, L_deph ~ a^2 and L_loss ~ a^3!)
+    # Reference pulse energy E_req(a) for 1 keV mono cutoff (I_req, 30 fs FWHM, w0 = 0.6435*a, matching T3)
+    Ip_he_j = arb("24.587389011") * E_CHARGE
+    U_req_j = (arb(1000) * E_CHARGE - Ip_he_j) / arb("3.1731365667")
+    I_req_wm2 = arb(2) * EPS0 * C_LIGHT * M_E * w * w * U_req_j / (E_CHARGE * E_CHARGE)
+    # P0 = 2*sqrt(ln2/pi)*E/tau = pi*w0^2*I_req/2 => E_req = pi*w0^2*I_req*tau / (4*sqrt(ln2/pi))
+    a_eq_1w_Labs = arb(75) * (L_abs_mid / L_loss_1w_a75)
+    a_eq_3w_Ldeph3 = arb(75) * (Ld_mid[3] / L_loss_3w_a75)
+    a_eq_3w_Labs = arb(75) * (L_abs_mid / L_loss_3w_a75)
+    a_eq_2w_Ldeph2 = arb(75) * (Ld_mid[2] / L_loss_2w_a75)
+    a_eq_3w_3Labs = arb(3) * a_eq_3w_Labs
+    # Also compute a_max(5 mJ, 30 fs) from T3 for direct comparison
+    P0_5mj_30fs = arb(2) * (arb(2).log() / arb.pi()).sqrt() * arb("5e-3") / arb("30e-15")
+    a_max_5mj_um = (arb(2) * P0_5mj_30fs / (arb.pi() * I_req_wm2)).sqrt() / arb("0.6435") * arb("1e6")
+
+    def radius_row(label: str, a_um: arb) -> dict:
+        scale = a_um / arb(75)
+        am = a_um * arb("1e-6")
+        pwg_a = pwg_mid / (scale * scale)
+        Labs_a = L_abs_mid * (scale * scale)
+        Ld2_a = Ld_mid[2] * (scale * scale)
+        Ld3_a = Ld_mid[3] * (scale * scale)
+        Ll1_a = marcatili_L_loss_m(am, lam_um, u11)
+        Ll2_a = marcatili_L_loss_m(am, lam_um / arb(2), u12)
+        Ll3_a = marcatili_L_loss_m(am, lam_um / arb(3), u13)
+        L_min_all = min([Ld2_a, Ld3_a, Ll1_a, Ll2_a, Ll3_a], key=lambda x: float(x.str(15, radius=False)))
+        w0_a = arb("0.6435") * am
+        E_req_mJ = (arb.pi() * w0_a * w0_a * I_req_wm2 * arb("30e-15")) / (arb(4) * (arb(2).log() / arb.pi()).sqrt()) * arb(1000)
+        Y_sat_frac = constant_1999_Y_over_4(L_min_all / Labs_a, arb(0))
+        Y_att_p4 = attenuated_Y_over_4(L_min_all, Labs_a, arb(0), Ll3_a, arb(4))
+        return {
+            "label": label,
+            "a_um": arb_str(a_um, 8),
+            "pwg_bar": arb_str(pwg_a / arb("1e5"), 8),
+            "L_abs_mm": arb_str(Labs_a * arb(1000), 8),
+            "L_deph_12_mm": arb_str(Ld2_a * arb(1000), 8),
+            "L_deph_13_mm": arb_str(Ld3_a * arb(1000), 8),
+            "L_loss_EH11_mm": arb_str(Ll1_a * arb(1000), 8),
+            "L_loss_EH12_mm": arb_str(Ll2_a * arb(1000), 8),
+            "L_loss_EH13_mm": arb_str(Ll3_a * arb(1000), 8),
+            "L_usable_min_mm": arb_str(L_min_all * arb(1000), 8),
+            "L_usable_min_over_Labs": arb_str(L_min_all / Labs_a, 8),
+            "L_loss_EH13_over_Labs": arb_str(Ll3_a / Labs_a, 8),
+            "Y_over_4_at_Lusable_noatt": arb_str(Y_sat_frac, 8),
+            "Y_over_4_at_Lusable_att_p4": arb_str(Y_att_p4, 8),
+            "E_req_30fs_mono1keV_mJ": arb_str(E_req_mJ, 8),
+        }
+
+    radius_tradeoff = [
+        radius_row("ref_a75", arb(75)),
+        radius_row("Lloss1_eq_Labs", a_eq_1w_Labs),
+        radius_row("Lloss3_eq_Ldeph13", a_eq_3w_Ldeph3),
+        radius_row("Lloss3_eq_Labs", a_eq_3w_Labs),
+        radius_row("Lloss2_eq_Ldeph12", a_eq_2w_Ldeph2),
+        radius_row("a_max_5mJ_30fs", a_max_5mj_um),
+        radius_row("Lloss3_eq_3Labs", a_eq_3w_3Labs),
+    ]
+    comp_3color["a_min_Lloss1_eq_Labs_um"] = arb_str(a_eq_1w_Labs, 8)
+    comp_3color["a_min_Lloss3_eq_Ldeph13_um"] = arb_str(a_eq_3w_Ldeph3, 8)
+    comp_3color["a_min_Lloss3_eq_Labs_um"] = arb_str(a_eq_3w_Labs, 8)
+    comp_3color["a_min_Lloss2_eq_Ldeph12_um"] = arb_str(a_eq_2w_Ldeph2, 8)
+    comp_3color["a_min_Lloss3_eq_3Labs_um"] = arb_str(a_eq_3w_3Labs, 8)
+    comp_3color["radius_tradeoff_f_mid_3p9um"] = radius_tradeoff
 
     sym_ok = bool(
         sp_res["fe_slip_ok"]
@@ -338,6 +514,8 @@ def main() -> None:
     modal_ok = bool(
         all(arb("0") < arb(r["f_lock_exact_3p9um"]) < arb("1") for r in modal_locks)
         and gain_3color > arb(10)
+        and gain_3color_Lmin > arb(10)
+        and arb(radius_tradeoff[3]["L_loss_EH13_over_Labs"]) > arb("0.999")
     )
     all_pass = bool(sym_ok and nogo_ok and modal_ok)
     out = {
@@ -349,7 +527,7 @@ def main() -> None:
         "collinear_EH11_nogo_table": nogo_rows,
         "dual_pm_modal_locks": modal_locks,
         "three_color_modal_compromise_3p9um": comp_3color,
-        "caveat": "On-axis phase locking via EH_{1n}(m*w) removes collinear axial slip but introduces radial Bessel amplitude modulation J_0(u_{1n} r/a) with first node at r/a = u_{11}/u_{1n}, plus modest attenuation overhead (1.32x for EH12 at 2w, 1.44x for EH13 at 3w). Full 3D Maxwell-TDSE propagation is still required to quantify radial yield integration.",
+        "caveat": "At a=75 um and 3.9 um, fused-silica Marcatili attenuation (EH11: 62.44 mm, EH12: 48.43 mm, EH13: 44.49 mm using exact fused-silica nu(lambda/m)) is shorter than L_abs=110.80 mm and the lossless locked dephasing lengths (193.50 mm, 103.70 mm), capping the usable length at a=75 um (and driver-cutoff-preserving L_10% = -ln(0.9)*L_loss is ~10x shorter). Scaling capillary radius a up reduces loss relative to L_abs and L_deph linearly (L_loss/L_abs ~ a), or anti-resonant HCFs alleviate wall loss. On-axis phase locking also introduces radial Bessel modulation J_0(u_{1n} r/a); full 3D Maxwell-TDSE propagation is required to quantify radial yield integration.",
         "checks": {
             "sym_ok": sym_ok,
             "nogo_ok": nogo_ok,
@@ -372,7 +550,10 @@ def main() -> None:
             f"  lock m={r['m']} {r['mode_EH1n']}: f_an={r['f_lock_analytic'][:8]} f_ex={r['f_lock_exact_3p9um'][:8]} "
             f"loss_ratio={r['marcatili_loss_ratio_vs_EH11'][:6]} pwg={r['pwg_3p9um_a75_bar'][:6]} bar Labs={r['L_abs_3p9um_a75_mm'][:6]} mm"
         )
-    print(f"  3-color compromise f={comp_3color['f_mid'][:8]}: R2={comp_3color['m2_EH12_R_over_Labs'][:6]}, R3={comp_3color['m3_EH13_R_over_Labs'][:6]} (gain vs EH11 m=3: {comp_3color['dephasing_length_gain_vs_EH11_m3'][:6]}x)")
+    print(f"  3-color compromise f={comp_3color['f_mid'][:8]}: lossless R2={comp_3color['m2_EH12_R_over_Labs'][:6]}, R3={comp_3color['m3_EH13_R_over_Labs'][:6]} (gain vs EH11 m=3: {comp_3color['dephasing_length_gain_vs_EH11_m3'][:6]}x)")
+    print(f"  with attenuation at a=75um: Lloss(1w)={comp_3color['L_loss_EH11_1w_mm'][:6]}mm, Lloss(2w)={comp_3color['L_loss_EH12_2w_mm'][:6]}mm, Lloss(3w)={comp_3color['L_loss_EH13_3w_mm'][:6]}mm, Lmin_gain={comp_3color['usable_Lmin_gain_with_loss_a75'][:6]}x, Leff_gain={comp_3color['usable_Leff_gain_with_loss_a75'][:6]}x, L10pct_gain={comp_3color['usable_L10pct_gain_a75'][:6]}x")
+    for rr in radius_tradeoff:
+        print(f"    a={rr['a_um'][:7]:7s}um ({rr['label']:18s}): p={rr['pwg_bar'][:6]}bar Labs={rr['L_abs_mm'][:7]}mm Ll3={rr['L_loss_EH13_mm'][:7]}mm Lmin/Labs={rr['L_usable_min_over_Labs'][:6]} Ereq={rr['E_req_30fs_mono1keV_mJ'][:6]}mJ")
     if not all_pass:
         raise SystemExit(1)
 

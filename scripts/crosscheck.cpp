@@ -126,12 +126,30 @@ double gl64_l2_check() {
     double mean_err = std::abs(m_int / (2.0 * PI));
     double rms_err = std::abs(e_int / (2.0 * PI) - 1.0);
     double disp_err = std::abs(x_int);
+    // Exact unconstrained-mean (DC-offset allowed) L^2 check: f*_DC(u) = 3u - 1 on u = th/(2pi) in [0,1]
+    double dc_m = 0.0, dc_e = 0.0, dc_v = 0.0, dc_x = 0.0;
+    const double tp = 2.0 * PI;
+    const double hdc = tp / static_cast<double>(M);
+    for (int i = 0; i <= M; ++i) {
+        double w = (i == 0 || i == M) ? (hdc / 3.0) : ((i % 2 == 1) ? (4.0 * hdc / 3.0) : (2.0 * hdc / 3.0));
+        double th = static_cast<double>(i) * hdc;
+        double f = 3.0 * (th / tp) - 1.0;
+        dc_m += f * w;
+        dc_e += f * f * w;
+        dc_v += -f * w;
+        dc_x += -(tp - th) * f * w;
+    }
     std::cout << std::setprecision(15)
               << "T1_L2_EXACT=" << (4.0 * PI * PI / 9.0)
               << " V2=" << (v_int * v_int)
               << " MEAN_ERR=" << mean_err
               << " RMS_ERR=" << rms_err
-              << " DISP_ERR=" << disp_err << "\n";
+              << " DISP_ERR=" << disp_err
+              << " T1_L2_DC_EXACT=" << (PI * PI)
+              << " DC_V2=" << (dc_v * dc_v)
+              << " DC_MEAN=" << (dc_m / tp)
+              << " DC_RMS_ERR=" << std::abs(dc_e / tp - 1.0)
+              << " DC_DISP_ERR=" << std::abs(dc_x) << "\n";
     return v_int * v_int;
 }
 
@@ -211,7 +229,56 @@ int main() {
     }
     std::cout << "T2_ADK_0P1=" << he_adk_au(0.10)
               << " T2_ETA_CRIT_3P9=" << eta_c
-              << " T2_MONO_ERMS_3P9=" << (0.5 * (lo + hi)) << "\n";
+              << " T2_MONO_ERMS_3P9=" << (0.5 * (lo + hi));
+    // Independent C++17 check of reviewer's 1w+2w example: f = sqrt(2)*(sqrt(0.94)*cos(t) - sqrt(0.06)*sin(2t))
+    constexpr double Eh_eV = 27.211386245988;
+    constexpr double Ip_He = 24.587389011;
+    double erms_mono = 0.5 * (lo + hi);
+    auto f_ex1 = [](double th) { return std::sqrt(2.0) * (std::sqrt(0.94) * std::cos(th) - std::sqrt(0.06) * std::sin(2.0 * th)); };
+    auto a_ex1 = [](double th) { return -std::sqrt(2.0) * (std::sqrt(0.94) * std::sin(th) + 0.5 * std::sqrt(0.06) * std::cos(2.0 * th)); };
+    auto x_ex1 = [](double th) { return std::sqrt(2.0) * (std::sqrt(0.94) * std::cos(th) - 0.25 * std::sqrt(0.06) * std::sin(2.0 * th)); };
+    auto eta_ex1 = [&](double E_rms) {
+        const int nq = 240;
+        double dt = 2.0 * PI / (w_au * nq);
+        double s = 0.0;
+        for (int j = 0; j < nq; ++j) s += he_adk_au(E_rms * std::abs(f_ex1(2.0 * PI * j / nq))) * dt;
+        return 1.0 - std::exp(-s);
+    };
+    double elo = 0.02, ehi = 0.25;
+    for (int it = 0; it < 80; ++it) {
+        double mid = 0.5 * (elo + ehi);
+        if (eta_ex1(mid) < 0.5 * eta_c) elo = mid; else ehi = mid;
+    }
+    double erms_ex1 = 0.5 * (elo + ehi);
+    double urms_ex1 = (erms_ex1 * erms_ex1 / (2.0 * w_au * w_au)) * Eh_eV;
+    // Exact 360-pt birth scan + bisection first return for max K(ti)
+    double kmax_ex1 = 0.0;
+    for (int i = 0; i < 360; ++i) {
+        double ti = 2.0 * PI * i / 360.0;
+        if (std::abs(f_ex1(ti)) < 1e-3) continue;
+        double ai = a_ex1(ti), xi = x_ex1(ti);
+        double pt = ti + 0.04, pd = x_ex1(pt) - xi - ai * 0.04;
+        for (int j = 1; j <= 160; ++j) {
+            double ct = ti + 0.04 + (2.0 * PI - 0.04) * j / 160.0;
+            double cd = x_ex1(ct) - xi - ai * (ct - ti);
+            if ((pd < 0.0 && cd >= 0.0) || (pd >= 0.0 && cd < 0.0)) {
+                double ta = pt, tb = ct, dta = pd;
+                for (int bi = 0; bi < 45; ++bi) {
+                    double tm = 0.5 * (ta + tb);
+                    double dm = x_ex1(tm) - xi - ai * (tm - ti);
+                    if ((dta < 0.0 && dm < 0.0) || (dta >= 0.0 && dm >= 0.0)) { ta = tm; dta = dm; } else { tb = tm; }
+                }
+                double tr = 0.5 * (ta + tb);
+                double kv = std::pow(a_ex1(tr) - ai, 2);
+                if (kv > kmax_ex1) kmax_ex1 = kv;
+                break;
+            }
+            pt = ct; pd = cd;
+        }
+    }
+    double cut_ex1_ev = kmax_ex1 * urms_ex1 + Ip_He;
+    (void)erms_mono;
+    std::cout << " T2_EX1_ERMS=" << erms_ex1 << " T2_EX1_CUT_EV=" << cut_ex1_ev << "\n";
 
     // T3: Constant-1999 L_opt(Lc = 4 L_abs) & Marcatili L_loss at 3.9 um, a = 75 um
     double kappa = PI / 4.0;
@@ -252,8 +319,42 @@ int main() {
     double R3 = (3.0 / 8.0) * (EPS0 * lam_m * SIGMA_HE_1KEV / dalpha);
     double f22 = (u12 * u12 - 4.0 * u11 * u11) / (u12 * u12 - u11 * u11);
     double f33 = (u13 * u13 - 9.0 * u11 * u11) / (u13 * u13 - u11 * u11);
+    // Exact Marcatili power 1/e attenuation lengths at 3.9 um, a = 75 um with nu(lam/m)
+    auto lloss_mm = [&](double lam_um_m, double um) {
+        double nu_m = fused_silica_n(lam_um_m);
+        double mf_m = (nu_m * nu_m + 1.0) / std::sqrt(nu_m * nu_m - 1.0);
+        double lm = lam_um_m * 1e-6;
+        return (4.0 * PI * PI * a_m * a_m * a_m) / (um * um * lm * lm * mf_m) * 1000.0;
+    };
+    double ll1_mm = lloss_mm(3.9, u11);
+    double ll2_mm = lloss_mm(3.9 / 2.0, u12);
+    double ll3_mm = lloss_mm(3.9 / 3.0, u13);
+    // Midpoint f_mid (using exact neutral-shifted f22/f33 solved directly here via bisection)
+    auto dk_mix_39 = [&](int m, double um, double ff) {
+        double pwg_f = (u11 * u11 * lam_m * lam_m * EPS0 * K_B * T_ROOM) / (4.0 * PI * PI * dalpha * (1.0 - ff) * a_m * a_m);
+        double rho_f = pwg_f / (K_B * T_ROOM);
+        double dn_m = he_dn_stp(3.9 / static_cast<double>(m));
+        double dk_wg_m = (lam_m / (4.0 * PI * a_m * a_m)) * (static_cast<double>(m) * u11 * u11 - um * um / static_cast<double>(m));
+        double dk_at_m = (static_cast<double>(m) * w / C_LIGHT) * (dn_m - dn) * (rho_f / LOSCHMIDT) * (1.0 - ff * eta_c);
+        double dk_fe_m = (static_cast<double>(m) - 1.0 / static_cast<double>(m)) * (rho_f * ff * eta_c * E_CHARGE * E_CHARGE) / (2.0 * EPS0 * MASS_E * C_LIGHT * w);
+        return dk_wg_m + dk_at_m + dk_fe_m;
+    };
+    auto solve_flock = [&](int m, double um) {
+        double a0 = 0.01, b0 = 0.99;
+        for (int it = 0; it < 80; ++it) {
+            double mid = 0.5 * (a0 + b0);
+            if (dk_mix_39(m, um, mid) < 0.0) a0 = mid; else b0 = mid;
+        }
+        return 0.5 * (a0 + b0);
+    };
+    double f_mid = 0.5 * (solve_flock(2, u12) + solve_flock(3, u13));
+    double pwg_mid = (u11 * u11 * lam_m * lam_m * EPS0 * K_B * T_ROOM) / (4.0 * PI * PI * dalpha * (1.0 - f_mid) * a_m * a_m);
+    double Labs_mid_mm = (K_B * T_ROOM) / (pwg_mid * SIGMA_HE_1KEV) * 1000.0;
+    double a_min_ll3_Labs_um = 75.0 * (Labs_mid_mm / ll3_mm);
     std::cout << "T5_U11=" << u11 << " T5_U12=" << u12 << " T5_U13=" << u13
               << " T5_R2=" << R2 << " T5_R3=" << R3
-              << " T5_F22=" << f22 << " T5_F33=" << f33 << "\n";
+              << " T5_F22=" << f22 << " T5_F33=" << f33
+              << " T5_LL1_MM=" << ll1_mm << " T5_LL2_MM=" << ll2_mm << " T5_LL3_MM=" << ll3_mm
+              << " T5_LABS_MID_MM=" << Labs_mid_mm << " T5_AMIN_LL3_UM=" << a_min_ll3_Labs_um << "\n";
     return 0;
 }

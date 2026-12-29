@@ -86,7 +86,24 @@ def sym_proofs() -> dict:
     # Verify exact equality for n=0: (3s - 2)^2 factor
     gap_n0_factor = sp.factor(sp.simplify((sp.Rational(4, 9) * sp.pi**2 - h0_expected) / sp.pi**2))
 
-    # 4. Exact L^infty fixed-peak-field (|f|<=1, zero mean, single return) bang-bang bound
+    # 4. Exact L^2 unconstrained-mean (DC-offset allowed) single-cycle bound
+    # Drop <f>=0 while keeping <f^2>=1: g1=-1_[0,tau], g2=-(tau-theta)*1_[0,tau]
+    # <g1^2> = s, <g1*g2> = pi*s^2, <g2^2> = (4*pi^2/3)*s^3 => K(s)/U_rms <= pi^2 * s -> pi^2 as s -> 1-
+    g11_dc = s_sym
+    g12_dc = sp.integrate((s_sym - y), (y, 0, s_sym))  # g1*g2/(2*pi)
+    g22_dc = sp.integrate((s_sym - y) ** 2, (y, 0, s_sym))  # g2^2/(4*pi^2)
+    h_dc = sp.simplify(4 * sp.pi**2 * (g11_dc - g12_dc**2 / g22_dc))
+    h_dc_diff = sp.simplify(h_dc - sp.pi**2 * s_sym)
+    # Limit s -> 1-: linear ramp with DC offset f*_DC(u) = 3*u - 1 on u = theta/(2*pi) in [0,1]
+    f_dc = 3 * u - 1
+    dc_mean = sp.simplify(sp.integrate(f_dc, (u, 0, 1)))
+    dc_rms2 = sp.simplify(sp.integrate(f_dc**2, (u, 0, 1)))
+    dc_disp = sp.simplify(-sp.integrate((1 - u) * f_dc, (u, 0, 1)))
+    dc_vel = sp.simplify(-2 * sp.pi * sp.integrate(f_dc, (u, 0, 1)))
+    dc_k_diff = sp.simplify(dc_vel**2 - sp.pi**2)
+    dc_over_zm_ratio = sp.simplify(sp.pi**2 / (4 * sp.pi**2 / 9))
+
+    # 5. Exact L^infty fixed-peak-field (|f|<=1, zero mean, single return) bang-bang bound (mathematical norm contrast)
     a_bb, tau_bb = sp.symbols("a_bb tau_bb", real=True, positive=True)
     # f = -1 on [0, a], +1 on [a, tau], -1 on [tau, 2*pi]
     zm_bb = sp.Eq((tau_bb - a_bb) - (2 * sp.pi - (tau_bb - a_bb)), 0)
@@ -135,6 +152,15 @@ def sym_proofs() -> dict:
         "h0_star_minus_hinf_max_pos": bool(
             sp.simplify(sp.Rational(4, 9) - sp.Rational(1, 3)).is_positive
         ),
+        "h_dc_formula": str(h_dc),
+        "h_dc_matches_pi2_s": bool(h_dc_diff == 0),
+        "f_dc_mean": str(dc_mean),
+        "f_dc_rms2_one": bool(dc_rms2 == 1),
+        "f_dc_disp_zero": bool(dc_disp == 0),
+        "f_dc_k_is_pi2": bool(dc_k_diff == 0),
+        "f_dc_min": str(sp.simplify(f_dc.subs(u, 0))),
+        "f_dc_max": str(sp.simplify(f_dc.subs(u, 1))),
+        "dc_over_zeromean_ratio": str(dc_over_zm_ratio),
     }
 
 
@@ -332,6 +358,7 @@ def main() -> None:
 
     # Closed-form L^2 global bound: 4*pi^2/9
     k_l2_global = arb(4) * pi * pi / arb(9)
+    k_l2_dc = pi * pi
     k_linf_own = (arb(2) - arb(2).sqrt()) ** 2 * pi * pi
     k_linf_same_peak = arb(2) * k_linf_own
     k_inf_cyc = pi * pi / arb(3)
@@ -439,11 +466,17 @@ def main() -> None:
         and sp_res["hn_n0_matches_h0"]
         and sp_res["h_inf_matches_limit"]
         and sp_res["h0_star_minus_hinf_max_pos"]
+        and sp_res["h_dc_matches_pi2_s"]
+        and sp_res["f_dc_rms2_one"]
+        and sp_res["f_dc_disp_zero"]
+        and sp_res["f_dc_k_is_pi2"]
     )
+    dc_over_mono_gt3 = bool(k_l2_dc / k_mono > arb(3))
     all_pass = bool(
         sym_all_ok
         and hierarchy_ok
         and odd_hierarchy_ok
+        and dc_over_mono_gt3
         and band_results["mono_1"]["matches_exact_mono"]
         and all(r["below_L2_bound"] for r in band_results.values())
         and all(r["strictly_below_n0"] for r in multicycle_max)
@@ -455,6 +488,7 @@ def main() -> None:
         "sympy_proofs": sp_res,
         "mono_exact": mono,
         "L2_global_bound": {
+            "constraint": "zero-mean <f>=0, unit energy <f^2>=1",
             "formula": "4*pi^2/9",
             "s_star": "2/3",
             "tau_star_rad": arb_str(arb(4) * pi / arb(3), 35),
@@ -464,6 +498,19 @@ def main() -> None:
             "crest_factor": "2",
             "n_inf_zero_drift_bound": arb_str(k_inf_cyc, 35),
         },
+        "L2_unconstrained_mean_DC_bound": {
+            "constraint": "unconstrained mean <f> in R (DC offset allowed), unit energy <f^2>=1",
+            "formula": "pi^2",
+            "hs_formula": "pi^2*s",
+            "s_limit": "1-",
+            "optimizer_form": "f*_DC(u) = 3*u - 1 on u = theta/(2*pi) in [0,1]",
+            "mean_f": "1/2",
+            "crest_factor": "2",
+            "K_over_Urms": arb_str(k_l2_dc, 35),
+            "gain_over_mono": arb_str(k_l2_dc / k_mono, 20),
+            "ratio_over_zeromean_L2": arb_str(k_l2_dc / k_l2_global, 20),
+            "note": "Matches the linear-ramp-plus-DC-offset ideal waveform and >3x recollision-energy enhancement reported in the open abstract of Chipperfield et al., PRL 102, 063003 (2009), PMID 19257585; relaxing zero-mean (not changing the L^2 norm) accounts for the 9/4 = 2.25x gap from 4*pi^2/9 to pi^2.",
+        },
         "Linf_fixed_peak_bang_bang": {
             "tau_rad": arb_str(arb(2).sqrt() * pi, 30),
             "a_rad": arb_str((arb(2).sqrt() - 1) * pi, 30),
@@ -471,6 +518,7 @@ def main() -> None:
             "K_over_same_peak_mono_Up": arb_str(k_linf_same_peak, 30),
             "gain_over_same_peak_mono": arb_str(k_linf_same_peak / k_mono, 20),
             "below_L2_bound": bool(k_linf_own < k_l2_global),
+            "note": "Mathematical fixed-peak (L^inf) norm comparison only; not attributed to Chipperfield et al. (2009).",
         },
         "multicycle_L2_scan": multicycle_max,
         "band_limited_subsets": band_results,
@@ -478,6 +526,7 @@ def main() -> None:
             "sym_all_ok": sym_all_ok,
             "hierarchy_ok": hierarchy_ok,
             "odd_hierarchy_ok": odd_hierarchy_ok,
+            "dc_over_mono_gt3": dc_over_mono_gt3,
             "all_pass": all_pass,
         },
     }
@@ -489,7 +538,7 @@ def main() -> None:
         json.dump(out, f, indent=2)
         f.write("\n")
     print(f"T1 {'PASS' if all_pass else 'FAIL'} -> {out_path}")
-    print(f"  mono K/U_rms = {mono['K_over_Urms'][:16]}, L2 = {arb_str(k_l2_global, 16)} ({arb_str(k_l2_global/k_mono, 8)}x)")
+    print(f"  mono K/U_rms = {mono['K_over_Urms'][:16]}, L2(zero-mean) = {arb_str(k_l2_global, 16)} ({arb_str(k_l2_global/k_mono, 8)}x), L2(DC) = {arb_str(k_l2_dc, 16)} ({arb_str(k_l2_dc/k_mono, 8)}x)")
     for name, r in band_results.items():
         print(f"  {name:14s}: K/U_rms={r['K_over_Urms'][:12]} ({r['gain_over_mono'][:8]}x) crest={r['crest_factor'][:7]} tau/T={r['tau_cycles'][:8]}")
     if not all_pass:
