@@ -2,7 +2,7 @@
 
 **Problem:** `PC-411` (`PC-000411`) — *Efficient waveform synthesis for keV high harmonics in gases*  
 **Question:** *What multicolor laser waveform and gas geometry maximize phase-matched high-harmonic X-ray yield near one kiloelectronvolt for fixed pulse energy?*  
-**Scope:** Strictly a **partial result** on `PC-411`. We establish five rigorous analytical/high-precision numerical theorems covering (T1) energy-constrained cutoff bounds (both zero-mean $4\pi^2/9$ and DC-offset-allowed $\pi^2$, clarifying the relation to Chipperfield et al. 2009) and band-limited waveform synthesis, (T2) sub-cycle ADK ionization gating, the crest-factor trade-off, and ionization-constrained amplitude/phase optimization of $\omega+2\omega$, $\omega+3\omega$, and $\omega+2\omega+3\omega$, (T3) macroscopic phase matching, Constant-1999 absorption saturation, and Marcatili capillary geometry, (T4) multicolor Forward Maxwell Equation scale invariance and yield leverage, and (T5) multicolor co-propagation dephasing no-go ratios plus dual-phase-matched $\mathrm{EH}_{11}(\omega) + \mathrm{EH}_{1n}(m\omega)$ modal-dispersion phase locking with capillary attenuation and radius trade-offs included. Global unconstrained 3D-TDSE + Maxwell optimization over arbitrary non-periodic pulses, all gas mixtures, and full experimental beamline losses remains open (`arXiv:2604.15085`, Sec. 4, pp. 25–27).
+**Scope:** Strictly a **partial result** on `PC-411`. We establish five rigorous analytical/high-precision numerical theorems covering (T1) energy-constrained cutoff bounds (both zero-mean $4\pi^2/9$ and DC-offset-allowed $\pi^2$, clarifying the relation to Chipperfield et al. 2009) and band-limited waveform synthesis, (T2, **Revision 2**) sub-cycle ADK ionization gating, the crest-factor trade-off, caustic diagnosis withdrawing Revision-1's singular pointwise ranking, and caustic-free finite-band / uniform-Airy optimization of $\omega+2\omega$, $\omega+3\omega$, and $\omega+2\omega+3\omega$, (T3) macroscopic phase matching, Constant-1999 absorption saturation, and Marcatili capillary geometry, (T4) multicolor Forward Maxwell Equation scale invariance and yield leverage, and (T5) multicolor co-propagation dephasing no-go ratios plus dual-phase-matched $\mathrm{EH}_{11}(\omega) + \mathrm{EH}_{1n}(m\omega)$ modal-dispersion phase locking with capillary attenuation and radius trade-offs included. Global unconstrained 3D-TDSE + Maxwell optimization over arbitrary non-periodic pulses, all gas mixtures, and full experimental beamline losses remains open (`arXiv:2604.15085`, Sec. 4, pp. 25–27).
 
 All symbolic identities are certified to exact `0` in `SymPy 1.14.0`; numerical proofs use `python-flint 0.9.0` Arb ball arithmetic (`ctx.dps = 120` in T1, `80` in T2, `100` in T3–T4, `150` in T5 to certify $\ge 80$-dps results where applicable); independent cross-checks compile cleanly under `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`.
 
@@ -73,10 +73,15 @@ Every band-limited optimum satisfies return error `0e-89` and energy-normalizati
 
 ---
 
-## Theorem 2 — Sub-Cycle ADK Ionization Gating and the Critical-Ionization Crest-Factor Trade-Off
+## Theorem 2 — Sub-Cycle ADK Ionization Gating and Caustic-Free Finite-Band / Uniform-Airy Optimization (Revision 2)
 
-**Code & data:** `scripts/prove_theorem_2.py` $\to$ `data/results_t2.json`.  
-**Scope note:** Semiclassical three-step + static ADK single-atom return-flux proxy $\mathcal{P}_{1\mathrm{keV}} = \sum_{\mathrm{short}} \frac{w_{\mathrm{ADK}}(|E(\theta_i)|)}{\omega_{\mathrm{au}}} (\tau/2\pi)^{-3} |dK/d\theta_i|^{-1}$ (short trajectories selected by exact slope criterion $dK/d\theta_i < 0$). Not a full 3D-TDSE recombination-dipole matrix element calculation.
+**Code & data:** `scripts/prove_theorem_2.py` $\to$ `data/results_t2.json` (`revision: 2`).  
+**Scope note:** Semiclassical three-step + static ADK single-atom model (not a full 3D-TDSE recombination-dipole calculation). Revision 2 addresses `pc-intake:revision-2` (comment `8205211789`) by **explicitly withdrawing** Revision-1's singular pointwise $|dK/d\theta_i|^{-1}$ proxy maxima (`81.16x` vs `27.06x`) and replacing them with strictly **finite, caustic-free** measures:
+1. **Finite-band integrated short-trajectory return flux:** $\mathcal{B}_{[E_1,E_2]} = \frac{1}{E_2-E_1}\int_{E_1}^{E_2}\mathcal{P}(E)\,dE = \frac{U_{\mathrm{rms}}}{E_2-E_1}\int_{\mathrm{short},\,E(\theta_i)\in[E_1,E_2]} \frac{w_{\mathrm{ADK}}(|E(\theta_i)|)}{\omega_{\mathrm{au}}}(\tau/2\pi)^{-3}\,d\theta_i$, where the integrable fold-caustic Jacobian $|dK/d\theta_i|^{-1}$ cancels **analytically** against $dK = |dK/d\theta_i|\,d\theta_i$.
+2. **He $1s$ dipole-weighted finite-band flux** $\mathcal{B}^{\mathrm{dip}}_{[E_1,E_2]}$, weighting by $|d_{\mathrm{rec}}(k)|^2 \propto k^2/(k^2 + 2I_p)^6$.
+3. **Short+long finite-band flux** $\mathcal{B}^{\mathrm{s+l}}_{[E_1,E_2]}$.
+4. **Uniform Airy (Chester–Friedman–Ursell fold-catastrophe) band-averaged yield** $\mathcal{A}_{[E_1,E_2]}$, matching $\mathcal{B}^{\mathrm{s+l}}$ far below cutoff (`0.142%` agreement for `mono_1w` on `[950, 1050] eV`), staying strictly finite at $E = E_c$, and including the evanescent Airy tail for $E > E_c$.
+5. **Strict per-half-cycle plateau-restricted flux** enforcing $\min(E_{c,+}, E_{c,-}) \ge 1100\,\mathrm{eV}$ on **both** half-cycles (not only the global maximum).
 
 ### Proof & Key Mechanism
 
@@ -86,42 +91,60 @@ Imposing the **macroscopic phase-matching ionization ceiling** $\eta_{\mathrm{cy
 
 ### A. Initial 8-Waveform Diagnostic Set (Cutoff-Optimal vs Hand-Picked Gating)
 
-| Waveform ($\lambda = 3.9\,\mu\mathrm{m}$, $\eta = 0.5\,\eta_{\mathrm{crit}} = 9.469\times 10^{-5}$) | Crest $\|f\|_\infty$ | $I_{\mathrm{avg}}/I_0$ | Phase-matched cutoff (eV) | $\eta_{\mathrm{fix}}/\eta_0$ | Short paths $n_S$ | Proxy $\mathcal{P}/\mathcal{P}_0$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `mono_1w` | `1.4142` | `1.00000` | `1363.45` | `1.0000` | `2` | `1.0000` |
-| `t1_opt_1w_2w` (cutoff-opt $\{1,2\}$) | `1.6615` | `0.79897` | `1235.91` | `6.0934` | `1` | `2.4310e-6` |
-| `t1_opt_1w_2w_timerev` ($q_m \to -q_m$) | `1.6615` | `0.79897` | `1204.46` | `6.0934` | `1` | `0.02855` |
-| `t1_opt_1w_3w` (cutoff-opt $\{1,3\}$) | `1.5030` | `0.93416` | `1370.01` | `1.7753` | `2` | `17.2559` |
-| `t1_opt_1w_2w_3w` (cutoff-opt $\{1,2,3\}$) | `1.8532` | `0.67261` | `1105.87` | `19.0744` | `1` | `3.4562e-6` |
-| `gating_1w_2w_inphase` | `1.8020` | `0.69047` | `993.64` | `16.5845` | `0` | `0` |
-| `gating_1w_3w_antiphase` ($\cos\theta - 0.35\cos 3\theta$) | `1.2742` | `1.21124` | `1687.61` | `0.1675` | `2` | `10.2631` |
-| `gating_1w_2w_3w_saw` | `2.0441` | `0.55195` | `830.88` | `67.3288` | `0` | `0` |
+| Waveform ($\lambda = 3.9\,\mu\mathrm{m}$, $\eta = 0.5\,\eta_{\mathrm{crit}} = 9.469\times 10^{-5}$) | Crest $\|f\|_\infty$ | $I_{\mathrm{avg}}/I_0$ | Phase-matched cutoff (eV) | $\eta_{\mathrm{fix}}/\eta_0$ | Short paths $n_S$ | $\mathcal{B}_{[950,1050]}/\mathcal{B}_0$ | Pointwise $\mathcal{P}/\mathcal{P}_0$ (diag.) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `mono_1w` | `1.4142` | `1.00000` | `1363.45` | `1.0000` | `2` | `1.0000` | `1.0000` |
+| `t1_opt_1w_2w` (cutoff-opt $\{1,2\}$) | `1.6615` | `0.79897` | `1235.91` | `6.0934` | `1` | `2.8985e-6` | `2.4310e-6` |
+| `t1_opt_1w_2w_timerev` ($q_m \to -q_m$) | `1.6615` | `0.79897` | `1204.46` | `6.0934` | `1` | `0.02952` | `0.02855` |
+| `t1_opt_1w_3w` (cutoff-opt $\{1,3\}$) | `1.5030` | `0.93416` | `1370.01` | `1.7753` | `2` | `17.1129` | `17.2559` |
+| `t1_opt_1w_2w_3w` (cutoff-opt $\{1,2,3\}$) | `1.8532` | `0.67261` | `1105.87` | `19.0744` | `1` | `3.4520e-6` | `3.4562e-6` |
+| `gating_1w_2w_inphase` | `1.8020` | `0.69047` | `993.64` | `16.5845` | `0` | `1.1972e-5` | `0` |
+| `gating_1w_3w_antiphase` ($\cos\theta - 0.35\cos 3\theta$) | `1.2742` | `1.21124` | `1687.61` | `0.1675` | `2` | `10.2427` | `10.2631` |
+| `gating_1w_2w_3w_saw` | `2.0441` | `0.55195` | `830.88` | `67.3288` | `0` | `0` | `0` |
 
-*Scope correction (Revision 1):* The failure of `t1_opt_1w_2w` (`2.431e-6`, time-reversed `0.02855`) and `t1_opt_1w_2w_3w` (`3.456e-6`) applies **only** to those high-crest, large-$r_2$ cutoff-optimal waveforms — **not** to all $\omega + 2\omega$ fields.
+### B1. Diagnosis & Withdrawal of Revision-1's Fold-Caustic Pointwise Ranking
 
-### B. Ionization-Constrained Amplitude & Phase Optimization (Revision 1, 80-dps Arb Certified)
+Revision-1's filter `cutoff >= 1050 eV` inspected only the **global** maximum across both half-cycles. For the Revision-1 point $(r_2, \phi_2) = (0.0518, 1.7437\,\mathrm{rad})$, the low-emission half-cycle had cutoff `1361.59 eV`, while the **dominating emitting half-cycle** had cutoff **`1003.28 eV`** — sitting on a fold caustic where $|dK/d\theta_i|^{-1} \propto (E_{c,-} - E)^{-1/2}$ diverges as $r_2 \to 0.05261$. Meanwhile, odd symmetry kept **both** half-cycles of $\omega+3\omega$ above `1050 eV`, excluding $\omega+3\omega$'s own matching caustic regime near $r_3 \approx 0.15\text{–}0.18$. Accordingly, **we withdraw Revision-1's pointwise `81.16x` vs `27.06x` ranking.** Evaluating `r2` along $\phi_2 = 1.7436960207\,\mathrm{rad}$ in 80-dps Arb (with cusp-resolved short-trajectory root finding) confirms the divergence directly — while every finite-band and uniform-Airy measure stays completely smooth across $E_{c,-} = 1000\,\mathrm{eV}$:
 
-Parameterizing unit-energy waveforms (shift-invariant $\phi_1 = 0$) as $f(\theta) = \sqrt{2}\big(\sqrt{1 - \sum_{m>1} r_m}\cos\theta + \sum_{m>1}\sqrt{r_m}\cos(m\theta + \phi_m)\big)$ (energy fractions $r_m = a_m^2$), we run deterministic 2D/4D grid + multi-start coordinate-descent searches under the **exact same ceiling** $\eta_{\mathrm{cycle}} = 0.5\,\eta_{\mathrm{crit}}(\lambda, 1\,\mathrm{keV})$ and certify every reported waveform and reviewer test case in 80-dps Arb (exact bisection + golden-section cutoff; $n_{\mathrm{quad}} = 240$ vs $720$ relative error `0e-79` for both `mono_1w` and `rev_1w_2w_r0p06_neg_sin`; exact shift symmetry $\phi_2 \leftrightarrow \phi_2 + \pi$ verified to `0e-10`). We report both raw proxy maxima and non-caustic maxima enforcing `cutoff >= 1050 eV` and `|dK/dti| >= 0.5`:
+| $r_2$ ($\phi_2 = 1.7437$) | $E_{c,+}$ (eV) | $E_{c,-}$ (eV) | $\min|dK/d\theta_i|$ | Singular $\mathcal{P}_{\mathrm{pt}}/\mathcal{P}_0$ | $\mathcal{B}_{[990,1010]}/\mathcal{B}_0$ | $\mathcal{B}_{[950,1050]}/\mathcal{B}_0$ | $\mathcal{B}_{[900,1100]}/\mathcal{B}_0$ | $\mathcal{A}_{[990,1010]}/\mathcal{A}_0$ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `0.0500` | `1364.24` | `1010.43` | `1.1549` | `45.07` | `55.82` | `22.12` | `14.25` | `30.35` |
+| `0.0510` | `1362.75` | `1006.40` | `0.9109` | `57.91` | `58.93` | `21.59` | `14.14` | `30.59` |
+| `0.0518` (Rev-1) | `1361.59` | **`1003.28`** | `0.6556` | **`81.16` (withdrawn)** | `53.35` | `21.15` | `14.05` | `27.77` |
+| `0.0522` | `1360.97` | `1001.64` | `0.4655` | `114.65` | `50.10` | `20.91` | `13.99` | `26.96` |
+| `0.0525` | `1360.53` | `1000.45` | `0.2461` | `216.83` | `47.59` | `20.74` | `13.96` | `26.40` |
+| `0.0526` | `1360.38` | `1000.06` | `0.0889` | **`599.31`** | `46.72` | `20.68` | `13.94` | `25.70` |
+| `0.0527` | `1360.23` | `999.67` | `5.8430` | `0.00078` | `45.83` | `20.62` | `13.93` | `24.94` |
+| `0.0600` | `1349.34` | `972.14` | `5.8457` | `0.00048` | `0.00048` | `14.71` | `12.72` | `0.0259` |
 
-| Waveform at `3.9 um` ($\eta = 0.5\,\eta_{\mathrm{crit}}$) | $(r_2, \phi_2)$ or $(r_3, \phi_3)$ | Crest $\|f\|_\infty$ | $I_{\mathrm{avg}}/I_0$ | Refined cutoff (eV) | $n_S$ | $\min|dK/d\theta_i|$ | Peak sel. $w/w_{\mathrm{avg}}$ | Proxy $\mathcal{P}/\mathcal{P}_0$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `mono_1w_refined` | — | `1.4142` | `1.00000` | `1363.54` | `2` | `5.314` | `0.225` | `1.000` |
-| `rev_1w_2w_r0p06_neg_sin` ($-\sqrt{0.06}\sin 2\theta$) | `(0.0600, pi/2)` | `1.5119` | `0.89360` | `1355.29` | `2` | `0.977` | `4.869` | **`43.649`** |
-| `rev_1w_2w_r0p02_neg_sin` ($r_2 = 0.02$) | `(0.0200, pi/2)` | `1.4523` | `0.95741` | `1405.13` | `2` | `4.126` | `1.528` | `4.447` |
-| `rev_1w_2w_amp0p02_optphi` ($a_2 = 0.02$) | `(0.0004, 1.920)` | `1.4245` | `0.99859` | `1380.19` | `2` | `5.211` | `0.350` | `1.096` |
-| `opt_1w_2w` (max cutoff) | `(0.0129, 1.652)` | `1.4514` | `0.97072` | `1410.36` | `2` | `4.426` | `1.283` | `3.485` |
-| `opt_1w_2w` (max proxy, raw & non-caustic) | `(0.0518, 1.744)` | `1.5408` | `0.89731` | `1361.59` | `2` | `0.656` | `7.045` | **`81.162`** |
-| `opt_1w_3w` (max cutoff) | `(0.0478, 3.184)` | **`1.2250`** | **`1.28467`** | **`1815.86`** | `2` | `5.486` | `3.880` | `19.717` |
-| `opt_1w_3w` (max proxy, non-caustic) | `(0.0611, 3.403)` | `1.3000` | `1.22061` | `1747.54` | `2` | `6.654` | `6.978` | `27.064` |
-| `opt_1w_3w` (max proxy, raw) | `(0.2200, 4.451)` | `1.7229` | `0.72840` | `1023.31` | `2` | `4.490` | `10.156` | `32.934` |
-| `opt_1w_2w_3w` (max cutoff) | `r2=0.001, r3=0.049` | `1.2616` | `1.27189` | **`1827.53`** | `2` | `5.478` | `5.926` | `19.779` |
-| `opt_1w_2w_3w` (max proxy, raw & non-caustic) | `r2=0.0518, r3=0` | `1.5408` | `0.89731` | `1361.59` | `2` | `0.656` | `7.045` | **`81.162`** |
+*(For the reviewer's exact `3.9 um` test cases, certified in 80-dps Arb with exact $\phi_2 \leftrightarrow \phi_2 + \pi$ half-cycle symmetry: $f=\sqrt{2}(\sqrt{0.94}\cos\theta-\sqrt{0.06}\sin 2\theta)$ has per-half-cycle cutoffs `(1355.29, 1007.08) eV`, $\mathcal{B}_{[990,1010]}/\mathcal{B}_0 = 47.65$, $\mathcal{B}_{[950,1050]}/\mathcal{B}_0 = 17.21$, $\mathcal{B}_{[900,1100]}/\mathcal{B}_0 = 11.25$, $\mathcal{A}_{[990,1010]}/\mathcal{A}_0 = 24.83$ [pointwise diagnostic `43.65x`]; $r_2 = 0.02, \phi_2 = \pi/2$ has cutoffs `(1405.13, 1177.42) eV` and $\mathcal{B}_{[950,1050]}/\mathcal{B}_0 = 4.47$; amplitude $a_2 = 0.02$ gives `1380.19 eV` and `1.10x`.)*
 
-Four revised findings replace our Revision-0 ranking:
-1. **Properly phased, moderate-$r_2$ $\omega + 2\omega$ strongly beats both `mono` and $\omega + 3\omega$ on the `3.9 um` `1 keV` return-flux proxy:** Confirming the reviewer's test cases, $f = \sqrt{2}(\sqrt{0.94}\cos\theta - \sqrt{0.06}\sin 2\theta)$ gives cutoff `1355.29 eV` and **`43.65x`** mono (`2.53x` above `t1_opt_1w_3w`'s `17.26x`; time-shifted `+sin 2t` is identical by half-cycle symmetry), and $r_2 = 0.02$ reaches **`1405.13 eV`** (`+41.6 eV` above mono; amplitude $a_2 = 0.02$ reaches `1380.19 eV`). Optimizing $(r_2, \phi_2)$ yields cutoff up to **`1410.36 eV`** ($r_2 = 0.0129, \phi_2 = 1.652\,\mathrm{rad}$) and non-caustic proxy **`81.16x`** ($r_2 = 0.0518, \phi_2 = 1.744\,\mathrm{rad}$, cutoff `1361.59 eV`), **3.0x above** our best non-caustic `1w+3w` (`27.06x`) and `2.5x` above raw `1w+3w` (`32.93x`).
-2. **Physical mechanism & sensitivity cliff:** In `opt_1w_2w` (`r2 = 0.0518`), one half-cycle emits with $E_b = 0.0600\,\mathrm{a.u.}$ (`sel = 5.44e-4`, negligible), while the other emits with $E_b = 0.0935\,\mathrm{a.u.}$ (`sel = 7.045`, `31.3x` mono) **and** `8.1x` smaller trajectory dispersion `|dK/dti| = 0.656` (vs `5.314` mono and `6.654` for `opt_1w_3w`). However, the enhancement sits just before a **razor-sharp cliff**: along $\phi_2 = \pi/2$, increasing $r_2$ past `~0.063` pushes that high-birth-field half-cycle below `1 keV`, dropping `P/P0` from `43.65x` (`r2=0.06`) to `0.001x` (`r2=0.08`) — which explains why Revision-0's `t1_opt_1w_2w` ($r_2 = 0.1239$) collapsed!
-3. **Flat-top anti-phase $\omega + 3\omega$ dominates phase-matched cutoff and breaks `1 keV` at `3.0 um`:** Odd symmetry lowers crest factor below $\sqrt{2}$ (`1.2250`), raising $I_{\mathrm{avg}}/I_0$ to `1.285` and reaching **`1815.86 eV`** at `3.9 um` (`1827.53 eV` with a `0.1%` $2\omega$ addition), with both half-cycles emitting far from any caustic (`|dK/dti| = 5.49–6.65`). At **`3.0 um`** (mono `892.76 eV`), even optimized `1w+2w` stops at **`923.46 eV`** (`< 1 keV`), whereas optimized `1w+3w` reaches **`1182.91 eV`** (`1w+2w+3w`: `1191.21 eV`). At `2.0 um`, optimized `1w+2w` (`489.15 eV`) and `1w+3w` (`620.05 eV`) remain below `1 keV`.
-4. **Honest scope caveat:** Reported optimization winners are Arb-certified lower bounds from finite 2D/4D grid + multi-start coordinate-descent searches (not rigorous global optimality certificates over continuous $(r_2, \phi_2, r_3, \phi_3)$), and `1w+2w` proxy gains require maintaining the sub-cycle phase $\phi_2$ across the gas medium (constrained by Theorem 5) and reflect the semiclassical $|dK/d\theta_i|^{-1}$ factor rather than a full 3D-TDSE dipole.
+### B2. Caustic-Free Finite-Band and Uniform-Airy Optimization (`3.9 um`, $\eta = 0.5\,\eta_{\mathrm{crit}}$, 80-dps Arb Certified)
+
+Parameterizing unit-energy waveforms as $f(\theta) = \sqrt{2}\big(\sqrt{1-\sum_{m>1}r_m}\cos\theta + \sum_{m>1}\sqrt{r_m}\cos(m\theta+\phi_m)\big)$, we optimize $\omega+2\omega$, $\omega+3\omega$, and $\omega+2\omega+3\omega$ independently under every caustic-free measure (`mono_1w` reference: $\mathcal{B}_{[990,1010]}=1.0201\times 10^{-5}$, $\mathcal{B}_{[950,1050]}=1.0288\times 10^{-5}$, $\mathcal{B}_{[900,1100]}=1.0567\times 10^{-5}$; quadrature convergence `160` vs `320` cells: `3.67e-13` for `mono`, `9.41e-7` for `rev_ex1`; uniform Airy vs short+long `[950,1050]` for `mono`: `0.142%`):
+
+| Measure at `3.9 um` ($\eta = 0.5\,\eta_{\mathrm{crit}}$) | Best $\omega+2\omega$ (ratio / params / $E_{c,\pm}$) | Best $\omega+3\omega$ (ratio / params / $E_{c,\pm}$) | Best $\omega+2\omega+3\omega$ (ratio / params / $E_{c,\pm}$) | `1w+3w` vs `1w+2w` |
+| :--- | :---: | :---: | :---: | :---: |
+| Max cutoff (eV, caustic-free) | `1410.33` `(0.0132, 1.657)` `(1410, 1214)` | **`1815.86`** `(0.0477, 3.183)` `(1816, 1816)` | **`1827.53`** `(0.001, 0.049)` `(1828, 1765)` | `1w+3w` (`+405.5 eV`) |
+| $\mathcal{B}_{[990,1010]}/\mathcal{B}_0$ (20 eV, short) | `64.70` `(0.0414, 1.943)` `(1348, 1010)` | `61.62` `(0.1800, 4.712)` `(1008, 1008)` | **`79.92`** `(0.061, 0.079)` `(1212, 1010)` | Near-tie (`1w+2w +5.0%`) |
+| $\mathcal{A}_{[990,1010]}/\mathcal{A}_0$ (20 eV, Airy) | `31.37` `(0.0414, 1.943)` `(1348, 1010)` | **`31.59`** `(0.1800, 4.712)` `(1008, 1008)` | **`39.02`** `(0.061, 0.079)` `(1212, 1010)` | Near-tie (`1w+3w +0.7%`) |
+| $\mathcal{B}_{[950,1000]}/\mathcal{B}_0$ (50 eV $<1$ keV) | `46.24` `(0.0463, 1.873)` `(1352, 1000)` | `44.94` `(0.2407, 4.441)` `(1000, 1000)` | **`60.70`** `(0.060, 0.080)` `(1173, 1001)` | Near-tie (`1w+2w +2.9%`) |
+| $\mathcal{B}_{[950,1050]}/\mathcal{B}_0$ (100 eV, short) | `26.05` `(0.0386, 1.816)` `(1373, 1047)` | **`31.25`** `(0.1500, 4.712)` `(1049, 1049)` | **`54.15`** `(0.080, 0.040)` `(1302, 1047)` | **`1w+3w` (`1.20x`)** |
+| $\mathcal{B}^{\mathrm{dip}}_{[950,1050]}/\mathcal{B}_0$ (He $1s$ dip.) | `24.84` `(0.0406, 1.829)` `(1368, 1035)` | **`30.17`** `(0.1800, 4.581)` `(1041, 1041)` | **`52.68`** `(0.080, 0.040)` `(1302, 1047)` | **`1w+3w` (`1.21x`)** |
+| $\mathcal{B}^{\mathrm{s+l}}_{[950,1050]}/\mathcal{B}_0$ (short+long) | `13.30` `(0.0364, 1.868)` `(1369, 1049)` | **`15.14`** `(0.1500, 4.712)` `(1049, 1049)` | **`22.81`** `(0.080, 0.040)` `(1315, 1049)` | **`1w+3w` (`1.14x`)** |
+| $\mathcal{A}_{[950,1050]}/\mathcal{A}_0$ (100 eV, Airy) | `13.24` `(0.0386, 1.816)` `(1373, 1047)` | **`14.70`** `(0.1544, 4.686)` `(1049, 1049)` | **`22.79`** `(0.080, 0.040)` `(1302, 1047)` | **`1w+3w` (`1.11x`)** |
+| $\mathcal{B}_{[1000,1050]}/\mathcal{B}_0$ (50 eV $\ge 1$ keV) | `33.52` `(0.0351, 1.903)` `(1366, 1050)` | **`38.67`** `(0.1544, 4.686)` `(1049, 1049)` | **`57.70`** `(0.077, 0.040)` `(1287, 1051)` | **`1w+3w` (`1.15x`)** |
+| $\mathcal{B}_{[1000,1100]}/\mathcal{B}_0$ (100 eV $\ge 1$ keV) | `17.46` `(0.0266, 1.963)` `(1372, 1089)` | **`26.13`** `(0.1400, 4.581)` `(1100, 1100)` | **`37.38`** `(0.060, 0.040)` `(1327, 1101)` | **`1w+3w` (`1.50x`)** |
+| $\mathcal{B}_{[1000,1200]}/\mathcal{B}_0$ (200 eV $\ge 1$ keV) | `7.00` `(0.0175, 1.990)` `(1385, 1149)` | **`15.74`** `(0.1062, 4.441)` `(1200, 1200)` | **`23.69`** `(0.094, 0.056)` `(1372, 1199)` | **`1w+3w` (`2.25x`)** |
+| $\mathcal{B}_{[900,1100]}/\mathcal{B}_0$ (200 eV, short) | `15.35` `(0.0342, 1.883)` `(1371, 1058)` | **`26.27`** `(0.0631, 3.403)` `(1744, 1744)` | **`43.67`** `(0.117, 0.080)` `(1267, 1100)` | **`1w+3w` (`1.71x`)** |
+| $\mathcal{B}_{[950,1050]}/\mathcal{B}_0$ (both $E_c \ge 1100$ eV) | `10.96` `(0.0286, 1.808)` `(1389, 1101)` | **`26.87`** `(0.0624, 3.400)` `(1747, 1747)` | **`39.58`** `(0.114, 0.080)` `(1288, 1102)` | **`1w+3w` (`2.45x`)** |
+| $\mathcal{P}_{\mathrm{pt}}/\mathcal{P}_0$ (both $E_c \ge 1100$ eV) | `10.64` `(0.0286, 1.808)` `(1389, 1101)` | **`27.06`** `(0.0611, 3.403)` `(1748, 1748)` | **`38.63`** `(0.086, 0.036)` `(1391, 1106)` | **`1w+3w` (`2.54x`)** |
+
+Three revised findings replace our withdrawn Revision-1 ranking:
+1. **Two-color ranking is bandwidth-sensitive only near the cutoff, and flips to $\omega+3\omega$ across all broadband, higher-energy, dipole, Airy, and plateau measures:** In narrow cutoff-hugging bands touching `1 keV` (`[990, 1010]` eV short-only: `64.70x` vs `61.62x`; Airy `[990, 1010]`: `31.37x` vs `31.59x`; `[950, 1000]`: `46.24x` vs `44.94x`), $\omega+2\omega$ and $\omega+3\omega$ sit within `0.7–5.0%` (near-ties — we claim no universal ordering there). Across **all 11 remaining finite measures** (`[950,1050]`, `[900,1100]`, `[1000,1050]`, `[1000,1100]`, `[1000,1200]`, He $1s$ dipole-weighted, short+long, uniform Airy `[950,1050]` and `[990,1010]`, and both `>=1100 eV` plateau metrics), odd-symmetric $\omega+3\omega$ outperforms $\omega+2\omega$ by **`1.01x`–`2.54x`**, because both half-cycles contribute symmetrically (and in the plateau, flat-top shaping raises $I_{\mathrm{avg}}/I_0$ to `1.22x`).
+2. **Three-color $\omega+2\omega+3\omega$ outperforms both two-color families on every tested measure:** Combining $2\omega$ (single-half-cycle ionization gating) with $3\omega$ (crest-factor suppression maintaining $I_{\mathrm{avg}}$ and cutoff) raises certified lower bounds to **`79.92x`** (`[990,1010]`), **`54.15x`** (`[950,1050]`), **`52.68x`** (dipole), **`43.67x`** (`[900,1100]`), **`39.58x`** (plateau $\ge 1100\,\mathrm{eV}$), and **`22.79x`** (Airy `[950,1050]`), as well as cutoff **`1827.53 eV`** at `3.9 um`.
+3. **Cutoff dominance & wavelength threshold (caustic-free):** Odd-symmetric flat-top $\omega+3\omega$ (`crest = 1.2249`, `r3 = 0.0477, phi3 = 3.183 rad`) reaches **`1815.86 eV`** at `3.9 um` (vs `1410.33 eV` for `1w+2w`) and breaks `1 keV` at **`3.0 um`** (**`1182.90 eV`**, `1w+2w+3w`: `1191.26 eV`, vs `923.48 eV` max `1w+2w` and `892.82 eV` mono). At `2.0 um`, optimized `1w+2w` (`489.17 eV`) and `1w+3w` (`620.05 eV`) remain below `1 keV`.
+4. **Honest scope caveat:** Reported optimization winners are Arb-certified lower bounds from finite 2D/4D grid + multi-start coordinate-descent searches (not rigorous global optimality certificates over continuous $(r_2, \phi_2, r_3, \phi_3)$; e.g., `1w+3w` at `r3=0.1544` from the Airy search gives `B[950,1050] = 31.67x`, slightly above the `r3=0.1500` grid-refined point `31.25x`). Multicolor yield gains also require preserving sub-cycle phases across the gas medium (constrained by Theorem 5) and reflect a semiclassical single-atom model rather than full 3D-TDSE propagation.
 
 ---
 

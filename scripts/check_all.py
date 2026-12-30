@@ -4,7 +4,7 @@
 - Verifies SHA-256 manifest.json integrity
 - Re-checks all theorem JSON invariants dynamically (T1-T5 + audit_report.json)
 - Compiles & runs zero-dependency ISO C++17 crosscheck.cpp with -Werror and compares against Python
-- Runs 32 isolated tamper tests (in temporary directory, never mutating repo)
+- Runs 36 isolated tamper tests (in temporary directory, never mutating repo)
 - Checks zero .pyc/__pycache__ and zero forbidden PDF/.tex files inside repo
 """
 import hashlib
@@ -97,20 +97,34 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     assert float(r39["t1_opt_1w_3w"]["proxy_ratio_vs_mono"]) > 10.0, "T2 odd 1w+3w proxy gain missing"
     assert float(r39["t1_opt_1w_2w_3w"]["eta_ratio_at_fixed_mono_energy"]) > 10.0, "T2 ionization penalty missing"
     assert float(r39["t1_opt_1w_2w_3w"]["crest_factor"]) > float(r39["mono_1w"]["crest_factor"]), "T2 crest wrong"
-    assert t2["checks"]["opt_1w_2w_beats_t1_1w_3w"] is True, "T2 optimized 1w+2w check false"
+    assert t2["revision"] == 2, "T2 revision != 2"
+    assert t2["withdrawn_rev1_pointwise_ranking"]["withdrawn"] is True, "T2 Rev1 singular ranking not withdrawn"
+    assert t2["checks"]["caustic_diagnosis_ok"] is True, "T2 caustic diagnosis failed"
+    assert t2["checks"]["three_color_dom_ok"] is True, "T2 3-color dominance check false"
     assert t2["checks"]["opt_sym_ok"] is True, "T2 shift symmetry false"
-    assert t2["checks"]["opt_beats_mono_ok"] is True, "T2 opt beats mono false"
+    assert t2["checks"]["opt_cutoff_ok"] is True, "T2 opt cutoff false"
     assert t2["checks"]["quad_conv_ok"] is True, "T2 quad conv false"
+    assert t2["checks"]["rev_ex1_beats_t1_1w3w_narrow"] is True, "T2 rev_ex1 narrow check false"
     rev_ex1 = t2["reviewer_examples_3p9um"]["rev_1w_2w_r0p06_neg_sin"]
     rev_ex2 = t2["reviewer_examples_3p9um"]["rev_1w_2w_r0p02_neg_sin"]
-    assert float(rev_ex1["proxy_ratio_vs_mono"]) > 40.0, "T2 rev_ex1 proxy too low"
+    assert float(rev_ex1["band_short_ratio_vs_mono"]["990_1010"]) > 40.0, "T2 rev_ex1 B20 too low"
     assert float(rev_ex2["cutoff_refined_eV"]) > 1400.0, "T2 rev_ex2 cutoff too low"
+    d_0525 = [r for r in t2["caustic_diagnosis_phi2_1p7437"] if r["r2"].startswith("0.0525")][0]
+    d_0526 = [r for r in t2["caustic_diagnosis_phi2_1p7437"] if r["r2"].startswith("0.0526")][0]
+    assert float(d_0526["pointwise_ratio_vs_mono_singular"]) > 400.0, "T2 caustic blow-up at r2=0.0526 missing"
+    assert float(d_0526["band_950_1050_ratio"]) < 25.0 and abs(float(d_0525["band_950_1050_ratio"]) - float(d_0526["band_950_1050_ratio"])) < 1.0, "T2 finite band not smooth at caustic"
+    assert float(t2["quadrature_convergence_check"]["mono_airy_vs_short_long_950_1050_rel_diff"]) < 0.05, "T2 Airy vs short+long check failed"
     opt39 = t2["ionization_constrained_optimization"]["3.9"]
     assert float(opt39["1w_2w"]["best_cutoff"]["cutoff_refined_eV"]) > float(t2["reviewer_examples_3p9um"]["mono_1w_refined"]["cutoff_refined_eV"]), "T2 opt 1w+2w cutoff <= mono"
     assert float(opt39["1w_3w"]["best_cutoff"]["cutoff_refined_eV"]) > float(opt39["1w_2w"]["best_cutoff"]["cutoff_refined_eV"]), "T2 opt 1w+3w cutoff <= 1w+2w"
-    assert float(opt39["1w_2w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]) >= float(rev_ex1["proxy_ratio_vs_mono"]), "T2 opt 1w+2w proxy below rev_ex1"
-    assert float(opt39["1w_2w_3w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]) >= float(opt39["1w_2w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]), "T2 3-color proxy < 1w+2w"
-    assert float(opt39["1w_2w_3w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]) >= float(opt39["1w_3w"]["best_proxy_noncaustic"]["proxy_ratio_vs_mono"]), "T2 3-color proxy < 1w+3w"
+    assert float(opt39["1w_3w"]["best_band_950_1050"]["band_short_ratio_vs_mono"]["950_1050"]) > float(opt39["1w_2w"]["best_band_950_1050"]["band_short_ratio_vs_mono"]["950_1050"]), "T2 B100 1w+3w <= 1w+2w"
+    assert float(opt39["1w_3w"]["best_band_900_1100"]["band_short_ratio_vs_mono"]["900_1100"]) > float(opt39["1w_2w"]["best_band_900_1100"]["band_short_ratio_vs_mono"]["900_1100"]), "T2 B200 1w+3w <= 1w+2w"
+    assert float(opt39["1w_3w"]["best_band_950_1050_dipole"]["band_dipole_ratio_vs_mono"]["950_1050"]) > float(opt39["1w_2w"]["best_band_950_1050_dipole"]["band_dipole_ratio_vs_mono"]["950_1050"]), "T2 dipole 1w+3w <= 1w+2w"
+    assert float(opt39["1w_3w"]["best_band_950_1050_short_long"]["band_short_long_ratio_vs_mono"]["950_1050"]) > float(opt39["1w_2w"]["best_band_950_1050_short_long"]["band_short_long_ratio_vs_mono"]["950_1050"]), "T2 s+l 1w+3w <= 1w+2w"
+    assert float(opt39["1w_3w"]["best_uniform_airy_950_1050"]["uniform_airy_ratio_vs_mono"]["950_1050"]) > float(opt39["1w_2w"]["best_uniform_airy_950_1050"]["uniform_airy_ratio_vs_mono"]["950_1050"]), "T2 Airy100 1w+3w <= 1w+2w"
+    assert float(opt39["1w_3w"]["best_band_950_1050_plateau"]["band_short_ratio_vs_mono"]["950_1050"]) > float(opt39["1w_2w"]["best_band_950_1050_plateau"]["band_short_ratio_vs_mono"]["950_1050"]), "T2 plateau 1w+3w <= 1w+2w"
+    assert float(opt39["1w_2w_3w"]["best_band_950_1050"]["band_short_ratio_vs_mono"]["950_1050"]) >= float(opt39["1w_3w"]["best_band_950_1050"]["band_short_ratio_vs_mono"]["950_1050"]), "T2 3-color B100 < 1w+3w"
+    assert float(opt39["1w_2w_3w"]["best_band_990_1010"]["band_short_ratio_vs_mono"]["990_1010"]) >= float(opt39["1w_2w"]["best_band_990_1010"]["band_short_ratio_vs_mono"]["990_1010"]), "T2 3-color B20 < 1w+2w"
 
     # 5. Validate T3 invariants
     assert t3["checks"]["all_pass"] is True, "T3 all_pass false"
@@ -169,6 +183,10 @@ def validate_repo_data(base_dir: str, cpp_out_text: str) -> None:
     assert abs(kv["T2_MONO_ERMS_3P9"] - float(r39["mono_1w"]["E_rms_matched_eta_au"])) < 1e-8, "C++ T2 E_rms mismatch"
     assert abs(kv["T2_EX1_ERMS"] - float(rev_ex1["E_rms_matched_eta_au"])) < 1e-8, "C++ T2 EX1 E_rms mismatch"
     assert abs(kv["T2_EX1_CUT_EV"] - float(rev_ex1["cutoff_refined_eV"])) < 0.05, "C++ T2 EX1 cutoff mismatch"
+    assert abs(kv["T2_MONO_B100"] - float(t2["reviewer_examples_3p9um"]["mono_1w_refined"]["band_short"]["950_1050"])) / kv["T2_MONO_B100"] < 1e-7, "C++ T2 mono B100 mismatch"
+    assert abs(kv["T2_EX1_B100_RAT"] - float(rev_ex1["band_short_ratio_vs_mono"]["950_1050"])) / kv["T2_EX1_B100_RAT"] < 1e-5, "C++ T2 ex1 B100 mismatch"
+    assert abs(kv["T2_D0525_B100_RAT"] - float(d_0525["band_950_1050_ratio"])) / kv["T2_D0525_B100_RAT"] < 1e-5, "C++ T2 d0525 B100 mismatch"
+    assert abs(kv["T2_OPT13_B100_RAT"] - float(opt39["1w_3w"]["best_band_950_1050"]["band_short_ratio_vs_mono"]["950_1050"])) / kv["T2_OPT13_B100_RAT"] < 1e-5, "C++ T2 opt13 B100 mismatch"
     lc4 = float([r["L_opt_over_Labs"] for r in t3["constant_1999_optimal_lengths"] if float(r["Lc_over_Labs"]) == 4.0][0])
     assert abs(kv["T3_LOPT_LC4"] - lc4) < 1e-10, "C++ T3 L_opt mismatch"
     assert abs(kv["T3_PWG85_BAR"] - float(he39["pwg_eta85_bar"])) / kv["T3_PWG85_BAR"] < 1e-9, "C++ T3 pwg mismatch"
@@ -249,9 +267,13 @@ def run_tamper_tests(cpp_out_text: str) -> int:
             ("27_audit_manual_fake_bool", lambda b: mutate_json(b, "data/audit_report.json", lambda d: d["manual"][0].__setitem__("verified", True)), True),
             ("28_trace_bad_schema", lambda b: open(os.path.join(b, "trace/events.jsonl"), "w").write('{"schema":"bad"}\n'), True),
             ("29_t1_dc_formula_bad", lambda b: mutate_json(b, "data/results_t1.json", lambda d: d["L2_unconstrained_mean_DC_bound"].__setitem__("formula", "4*pi^2")), True),
-            ("30_t2_rev_ex1_proxy_low", lambda b: mutate_json(b, "data/results_t2.json", lambda d: d["reviewer_examples_3p9um"]["rev_1w_2w_r0p06_neg_sin"].__setitem__("proxy_ratio_vs_mono", "10.0")), True),
+            ("30_t2_rev_ex1_b20_low", lambda b: mutate_json(b, "data/results_t2.json", lambda d: d["reviewer_examples_3p9um"]["rev_1w_2w_r0p06_neg_sin"]["band_short_ratio_vs_mono"].__setitem__("990_1010", "10.0")), True),
             ("31_t5_loss_ignored_a75", lambda b: mutate_json(b, "data/results_t5.json", lambda d: d["three_color_modal_compromise_3p9um"].__setitem__("usable_Lmin_gain_with_loss_a75", "50.0")), True),
             ("32_audit_chipperfield_wrong_norm", lambda b: mutate_json(b, "data/audit_report.json", lambda d: d["flagged"][2].__setitem__("issue", "different-norm bound")), True),
+            ("33_t2_rev2_not_withdrawn", lambda b: mutate_json(b, "data/results_t2.json", lambda d: d["withdrawn_rev1_pointwise_ranking"].__setitem__("withdrawn", False)), True),
+            ("34_t2_caustic_blowup_hidden", lambda b: mutate_json(b, "data/results_t2.json", lambda d: [r for r in d["caustic_diagnosis_phi2_1p7437"] if r["r2"].startswith("0.0526")][0].__setitem__("pointwise_ratio_vs_mono_singular", "50.0")), True),
+            ("35_t2_band100_ranking_flip", lambda b: mutate_json(b, "data/results_t2.json", lambda d: d["ionization_constrained_optimization"]["3.9"]["1w_3w"]["best_band_950_1050"]["band_short_ratio_vs_mono"].__setitem__("950_1050", "10.0")), True),
+            ("36_t2_airy_conv_broken", lambda b: mutate_json(b, "data/results_t2.json", lambda d: d["quadrature_convergence_check"].__setitem__("mono_airy_vs_short_long_950_1050_rel_diff", "0.5")), True),
         ]
 
     cases = make_cases()

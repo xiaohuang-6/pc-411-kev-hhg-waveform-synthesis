@@ -280,6 +280,141 @@ int main() {
     (void)erms_mono;
     std::cout << " T2_EX1_ERMS=" << erms_ex1 << " T2_EX1_CUT_EV=" << cut_ex1_ev << "\n";
 
+    // T2 Revision 2 independent finite-band short-trajectory integral B([950, 1050] eV) via GL4
+    auto band_short_100 = [&](const std::vector<std::pair<int, std::pair<double, double>>>& cs) {
+        auto f_fn = [&](double th) {
+            double v = 0.0;
+            for (const auto& c : cs) v += std::sqrt(2.0) * (c.second.first * std::cos(c.first * th) + c.second.second * std::sin(c.first * th));
+            return v;
+        };
+        auto a_fn = [&](double th) {
+            double v = 0.0;
+            for (const auto& c : cs) v += -std::sqrt(2.0) * (c.second.first * std::sin(c.first * th) - c.second.second * std::cos(c.first * th)) / c.first;
+            return v;
+        };
+        auto x_fn = [&](double th) {
+            double v = 0.0;
+            for (const auto& c : cs) v += std::sqrt(2.0) * (c.second.first * std::cos(c.first * th) + c.second.second * std::sin(c.first * th)) / (c.first * c.first);
+            return v;
+        };
+        auto eta_fn = [&](double erms) {
+            const int nq = 240;
+            double dt = 2.0 * PI / (w_au * nq);
+            double s = 0.0;
+            for (int j = 0; j < nq; ++j) s += he_adk_au(erms * std::abs(f_fn(2.0 * PI * j / nq))) * dt;
+            return 1.0 - std::exp(-s);
+        };
+        double a0 = 0.02, b0 = 0.25;
+        for (int it = 0; it < 70; ++it) {
+            double mid = 0.5 * (a0 + b0);
+            if (eta_fn(mid) < 0.5 * eta_c) a0 = mid; else b0 = mid;
+        }
+        double erms = 0.5 * (a0 + b0);
+        double urms_ev = (erms * erms / (2.0 * w_au * w_au)) * Eh_eV;
+        auto first_ret = [&](double ti, double& tau_out, double& e_out) {
+            if (std::abs(f_fn(ti)) < 1e-4) return false;
+            double ai = a_fn(ti), xi = x_fn(ti);
+            double pt = ti + 0.04, pd = x_fn(pt) - xi - ai * 0.04;
+            for (int j = 1; j <= 80; ++j) {
+                double ct = ti + 0.04 + (2.0 * PI - 0.04) * j / 80.0;
+                double cd = x_fn(ct) - xi - ai * (ct - ti);
+                if ((pd < 0.0 && cd >= 0.0) || (pd >= 0.0 && cd < 0.0)) {
+                    double ta = pt, tb = ct, dta = pd;
+                    for (int bi = 0; bi < 40; ++bi) {
+                        double tm = 0.5 * (ta + tb);
+                        double dm = x_fn(tm) - xi - ai * (tm - ti);
+                        if ((dta < 0.0 && dm < 0.0) || (dta >= 0.0 && dm >= 0.0)) { ta = tm; dta = dm; } else { tb = tm; }
+                    }
+                    double tr = 0.5 * (ta + tb);
+                    tau_out = tr - ti;
+                    double kv = std::pow(a_fn(tr) - ai, 2);
+                    e_out = kv * urms_ev + Ip_He;
+                    return true;
+                }
+                pt = ct; pd = cd;
+            }
+            return false;
+        };
+        const int Ns = 720;
+        std::vector<double> fv(Ns), tv(Ns, -1.0), ev(Ns, -1.0);
+        for (int i = 0; i < Ns; ++i) {
+            double ti = 2.0 * PI * i / Ns;
+            fv[i] = f_fn(ti);
+            first_ret(ti, tv[i], ev[i]);
+        }
+        const double E1 = 950.0, E2 = 1050.0;
+        const double glx[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
+        const double glw[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
+        auto eval_e = [&](double tt) { double tg = 0.0, eg = -1.0; first_ret(tt, tg, eg); return eg; };
+        auto bisect_e = [&](double ta, double tb, double target, double ea) {
+            double lo = ta, hi = tb, elo = ea;
+            for (int it = 0; it < 36; ++it) {
+                double mid = 0.5 * (lo + hi);
+                double em = eval_e(mid);
+                if ((elo < target && em < target) || (elo > target && em > target)) { lo = mid; elo = em; } else { hi = mid; }
+            }
+            return 0.5 * (lo + hi);
+        };
+        auto find_peak = [&](double ta, double tb) {
+            const double phi = 0.5 * (std::sqrt(5.0) - 1.0);
+            double a = ta, b = tb, c = b - phi * (b - a), d = a + phi * (b - a);
+            double fc = eval_e(c), fd = eval_e(d);
+            for (int it = 0; it < 36; ++it) {
+                if (fc < fd) { a = c; c = d; fc = fd; d = a + phi * (b - a); fd = eval_e(d); }
+                else { b = d; d = c; fd = fc; c = b - phi * (b - a); fc = eval_e(c); }
+            }
+            return 0.5 * (a + b);
+        };
+        auto gl4_int = [&](double ta, double tb) {
+            if (tb <= ta) return 0.0;
+            double um = 0.5 * (ta + tb), du = 0.5 * (tb - ta), seg = 0.0;
+            for (int g = 0; g < 4; ++g) {
+                double tt = um + du * glx[g];
+                double tg = 0.0, eg = 0.0;
+                if (first_ret(tt, tg, eg)) {
+                    seg += glw[g] * (he_adk_au(erms * std::abs(f_fn(tt))) / w_au) * std::pow(tg / (2.0 * PI), -3.0);
+                }
+            }
+            return seg * du;
+        };
+        double tot = 0.0;
+        const double dth = 2.0 * PI / Ns;
+        for (int i = 0; i < Ns; ++i) {
+            int j = (i + 1) % Ns;
+            if (ev[i] < 0.0 || ev[j] < 0.0 || fv[i] * fv[j] <= 0.0 || std::abs(tv[j] - tv[i]) > 1.2) continue;
+            double t0 = 2.0 * PI * i / Ns;
+            double t1 = t0 + dth;
+            int im = (i - 1 + Ns) % Ns;
+            int jp = (i + 2) % Ns;
+            bool is_peak = (ev[im] >= 0.0 && ev[jp] >= 0.0 && ev[i] >= ev[im] && ev[j] >= ev[jp]);
+            double sa = t0, sb = t1, ea = ev[i], eb = ev[j];
+            if (is_peak) {
+                double tp = find_peak(t0, t1);
+                sa = tp; ea = eval_e(tp);
+            } else if (!(eb < ea)) {
+                continue;  // skip long branch
+            }
+            if (ea <= E1 || eb >= E2) continue;
+            double lo_t = sa, hi_t = sb;
+            if (ea > E2 && eb < E2) lo_t = bisect_e(sa, sb, E2, ea);
+            if (ea > E1 && eb < E1) hi_t = bisect_e(sa, sb, E1, ea);
+            tot += gl4_int(lo_t, hi_t);
+        }
+        return tot * urms_ev / (E2 - E1);
+    };
+    auto make_2c = [](int m, double r, double phi) {
+        double a1 = std::sqrt(1.0 - r), am = std::sqrt(r);
+        return std::vector<std::pair<int, std::pair<double, double>>>{{1, {a1, 0.0}}, {m, {am * std::cos(phi), -am * std::sin(phi)}}};
+    };
+    double b100_mono = band_short_100({{1, {1.0, 0.0}}});
+    double b100_ex1 = band_short_100(make_2c(2, 0.06, PI / 2.0));
+    double b100_d0525 = band_short_100(make_2c(2, 0.0525, 1.7436960207));
+    double b100_opt13 = band_short_100(make_2c(3, 0.15, 1.5 * PI));
+    std::cout << "T2_MONO_B100=" << b100_mono
+              << " T2_EX1_B100_RAT=" << (b100_ex1 / b100_mono)
+              << " T2_D0525_B100_RAT=" << (b100_d0525 / b100_mono)
+              << " T2_OPT13_B100_RAT=" << (b100_opt13 / b100_mono) << "\n";
+
     // T3: Constant-1999 L_opt(Lc = 4 L_abs) & Marcatili L_loss at 3.9 um, a = 75 um
     double kappa = PI / 4.0;
     auto stat_g = [&](double ell) {
